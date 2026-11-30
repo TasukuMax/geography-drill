@@ -12,7 +12,7 @@
   <title>地理 一問一答ドリル</title>
   <style>
 /* =========================================================
-   地理 一問一答ドリル — Design Layer (Opus 5.5)
+   地理 一問一答ドリル — Design Layer (Opus 5.5 System Inherited)
    紙・墨・藍で日常を組み、真鍮と動きは「判定・獲得・節目」だけに使う。
    黒い面（vault）は収集室（ガチャ）専用。
    ========================================================= */
@@ -122,7 +122,7 @@ button:disabled { cursor: not-allowed; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .tabular, .prob-table { font-variant-numeric: tabular-nums lining-nums; }
 .num { font-family: var(--f-num); font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0; }
-:where(.cat-list, .missed-list, .r-list, .prof-list, .badge-grid, .sonner-host) { list-style: none; margin: 0; padding: 0; }
+:where(.cat-list, .missed-list, .r-list, .prof-list, .badge-grid, .mission-list, .mastery-list, .sonner-host) { list-style: none; margin: 0; padding: 0; }
 .icon-svg { width: 20px; height: 20px; flex-shrink: 0; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 /* コインだけは塗る（シンボル内の円に付けたクラス。--coin-fill は <use> の外から継承） */
 .coin-face { fill: var(--coin-fill, none); }
@@ -216,6 +216,7 @@ button:not(.ui-switch):not(.mode-btn):is(:active, .is-pressing):not(:disabled) {
 .ui-switch:disabled { opacity: .44; }
 /* ラベル行全体を当たり判定にする（文字を押しても切り替わる） */
 .pace-row .ui-switch::before, .opt-toggle-row .ui-switch::before { content: ""; position: absolute; inset: 0; }
+.opt-toggle-row .ui-switch:disabled::before { display: none; }
 
 /* 収集室用 */
 .ui-switch--dark { color: var(--platinum); }
@@ -319,8 +320,8 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .prof-chip[aria-checked="true"] .prof-dot { opacity: 1; }
 .prof-manage-btn { --sheet: var(--paper); }
 
-/* 今日の目標（ホームの面 その1） */
-.vital-box { display: grid; grid-template-columns: 1fr; padding: var(--s6); margin-bottom: var(--s10); border: 1px solid var(--rule); border-radius: var(--r-face); background: var(--paper-raised); }
+/* 今日の目標・復習・ステータス（ホームの面 その1） */
+.vital-box { display: grid; grid-template-columns: 1fr; padding: var(--s6); margin-bottom: var(--s8); border: 1px solid var(--rule); border-radius: var(--r-face); background: var(--paper-raised); overflow: hidden; }
 .goal-cell { display: flex; align-items: center; gap: var(--s4); min-width: 0; padding-bottom: var(--s6); }
 .ring-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; display: grid; place-items: center; }
 .goal-ring-svg { width: 88px; height: 88px; transform: rotate(-90deg); }
@@ -334,25 +335,72 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .goal-meta { display: flex; flex-direction: column; gap: var(--s1); flex: 1; min-width: 0; }
 .goal-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); }
 .goal-title { font: 600 13px/1.5 var(--f-body); letter-spacing: .08em; color: var(--ink-2); }
-.goal-stamp { padding: 2px var(--s2); border: 1px solid var(--brass-edge); border-radius: var(--r-tag); background: var(--paper); color: var(--brass-text); font: 600 12px/1.4 var(--f-body); letter-spacing: .04em; }
+.goal-stamp { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--s2); border: 1px solid var(--brass-edge); border-radius: var(--r-tag); background: var(--paper); color: var(--brass-text); font: 600 12px/1.4 var(--f-body); letter-spacing: .04em; }
+.goal-stamp .icon-svg { width: 14px; height: 14px; }
 .goal-num { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s1); font: 400 15px/1.2 var(--f-body); color: var(--ink-2); }
 .goal-num .num { font-size: 40px; font-weight: 600; line-height: 1; color: var(--ink); }
 .goal-num small { font-size: 15px; }
 #openGoalBtn { align-self: flex-start; }
 
+/* 今日の復習（忘却曲線キュー：目標リング直下の静かな台帳行） */
+.review-cell {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s3) var(--s4);
+  margin: 0 calc(var(--s6) * -1); padding: var(--s4) var(--s6);
+  border-top: 1px solid var(--rule); background: transparent;
+  transition: background-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+}
+.review-cell.has-due { background: var(--paper); box-shadow: inset 3px 0 0 var(--indigo); }
+.review-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 168px; }
+.review-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--s2); }
+.review-ic { width: 18px; height: 18px; color: var(--ink-3); }
+.review-cell.has-due .review-ic { color: var(--indigo); }
+.review-title { font: 600 13px/1.5 var(--f-body); letter-spacing: .08em; color: var(--ink-2); }
+.review-cell.has-due .review-title { color: var(--ink); }
+.review-count-pill { padding: 2px var(--s2); border: 1px solid var(--rule-strong); border-radius: var(--r-tag); background: var(--paper-sunk); color: var(--ink-2); font: 600 12px/1.4 var(--f-body); }
+.review-cell.has-due .review-count-pill { border-color: var(--indigo); background: var(--indigo-wash); color: var(--indigo); }
+.review-sub { font: 400 12px/1.5 var(--f-body); color: var(--ink-3); text-wrap: pretty; }
+.btn-review-go { min-height: 44px; padding: var(--s2) var(--s4); font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 400px) { .btn-review-go { width: 100%; } }
+
 .growth-cell { display: flex; flex-direction: column; gap: var(--s3); margin: 0 calc(var(--s6) * -1) calc(var(--s6) * -1); padding: var(--s4) var(--s6); border-top: 1px solid var(--rule); }
 .lv-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
+.lv-ident { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s2); }
 .lv-badge { font: 600 18px/1.3 var(--f-head); letter-spacing: .04em; color: var(--indigo); }
+.lv-title-chip { padding: 2px var(--s2); border: 1px solid var(--rule-strong); border-radius: var(--r-tag); background: var(--paper); color: var(--ink-2); font: 600 12px/1.5 var(--f-head); letter-spacing: .04em; }
 .lv-xp-txt { font: 400 13px/1.5 var(--f-body); color: var(--ink-2); }
 .lv-xp-txt strong { font-weight: 600; color: var(--ink); }
 .xp-track { height: 8px; border-radius: var(--r-pill); background: var(--paper-sunk); overflow: hidden; }
 .xp-bar { height: 100%; width: 0%; border-radius: inherit; background: var(--indigo); transition: width var(--t-slow) var(--ease); }
-.meta-pills { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.meta-pills { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+.meta-acts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1); margin-left: auto; }
 .streak-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 600 13px/1.4 var(--f-body); color: var(--ink-2); }
 .streak-pill .icon-svg { color: var(--ink-3); }
 .streak-pill strong { font-weight: 600; color: var(--ink); }
 .streak-pill.is-lit { color: var(--ink); }
 .streak-pill.is-lit .icon-svg { color: var(--brass); }
+
+/* デイリーミッション（台帳：面にせず罫線で組む） */
+.mission-box { margin-bottom: var(--s8); }
+.mission-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
+.mission-h { font-size: 16px; line-height: 1.5; letter-spacing: .04em; color: var(--ink); }
+.mission-sum { font: 400 13px/1.4 var(--f-body); color: var(--ink-2); }
+.mission-sum strong { font-weight: 600; color: var(--ink); }
+.mission-list { border-top: 1px solid var(--rule); }
+.mission-row { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.mission-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.mission-title { font: 600 14px/1.5 var(--f-body); color: var(--ink); text-wrap: pretty; }
+.mission-row[data-state="claimed"] .mission-title { font-weight: 400; color: var(--ink-2); }
+.mission-reward { --coin-fill: var(--brass); display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font: 600 13px/1.3 var(--f-body); color: var(--brass-text); white-space: nowrap; }
+.mission-reward .icon-svg { width: 16px; height: 16px; color: var(--brass-edge); }
+.mission-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.mission-prog-wrap { display: flex; align-items: center; gap: var(--s2); flex: 1; min-width: 0; }
+.mission-track { flex: 1; min-width: 64px; height: 6px; border-radius: var(--r-bar); background: var(--paper-sunk); overflow: hidden; }
+.mission-fill { height: 100%; width: 0%; border-radius: inherit; background: var(--indigo); transition: width var(--t-slow) var(--ease), background-color var(--t-base) var(--ease); }
+.mission-row[data-state="claimable"] .mission-fill { background: var(--brass); }
+.mission-row[data-state="claimed"] .mission-fill { background: var(--indigo-mid); }
+.mission-frac { font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mission-claim-btn { min-height: 44px; padding: 0 var(--s3); font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+.mission-claim-btn.is-claimed:disabled { border-color: var(--brass-edge); background: var(--paper-raised); color: var(--brass-text); }
 
 /* 全体の進捗（台帳：面にせず罫線で組む） */
 .prog-box { margin-bottom: var(--s10); }
@@ -373,6 +421,10 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .leg-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .leg-dot { width: 10px; height: 10px; border-radius: var(--r-bar); flex-shrink: 0; }
 .leg-cell strong { font-weight: 600; color: var(--ink); }
+.prog-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.prog-mastery-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); font: 400 13px/1.5 var(--f-body); color: var(--ink-2); }
+.prog-mastery-wrap strong { font-weight: 600; color: var(--ink); }
+.mastery-inline-nudge { padding: 1px 6px; border: 1px solid var(--indigo); border-radius: var(--r-tag); background: var(--indigo-wash); color: var(--indigo); font: 600 12px/1.4 var(--f-body); }
 
 /* Tabs */
 .tabs { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: var(--s6); border-bottom: 1px solid var(--rule); }
@@ -426,6 +478,17 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .start-wrap { display: flex; flex-direction: column; gap: var(--s2); }
 .btn-start { width: 100%; min-height: 56px; font-size: 18px; }
 .start-hint { font: 400 13px/1.6 var(--f-body); color: var(--ink-2); }
+
+/* タイムアタック導線（出題設定下部の罫線行） */
+.ta-entry-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s3) var(--s4); margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--rule); }
+.ta-entry-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 180px; }
+.ta-entry-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--s2); }
+.ta-entry-head .icon-svg { width: 18px; height: 18px; color: var(--indigo); }
+.ta-entry-title { font: 600 15px/1.5 var(--f-body); color: var(--ink); }
+.ta-best-chip { padding: 2px var(--s2); border: 1px solid var(--rule-strong); border-radius: var(--r-tag); background: var(--paper-raised); color: var(--ink-2); font: 600 12px/1.4 var(--f-body); }
+.ta-best-chip strong { color: var(--brass-text); }
+.ta-entry-sub { font: 400 12px/1.5 var(--f-body); color: var(--ink-3); text-wrap: pretty; }
+@media (max-width: 400px) { .ta-entry-row > .btn { width: 100%; } }
 
 /* 収集室への入口（ホームの面 その2：黒地＋内側6pxの額縁線） */
 .g-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s3) var(--s4); margin-top: var(--s10); padding: var(--s6); border-radius: var(--r-face); background: var(--vault); color: var(--platinum); outline: 1px solid var(--vault-rule); outline-offset: -6px; }
@@ -486,7 +549,56 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .cat-ans.is-revealed { border: 0; border-left: 3px solid var(--indigo); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; background: var(--paper-raised); color: var(--ink); font-family: var(--f-head); }
 
 /* =========================================================
-   2. DRILL
+   1B. UNIT MASTERY MAP（第二階層画面：11単元の制覇状況）
+   ========================================================= */
+.subview-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) 0; margin-bottom: var(--s4); border-bottom: 1px solid var(--rule); }
+.mastery-hero { margin-bottom: var(--s6); }
+.mastery-title { margin-bottom: var(--s4); font-size: clamp(19px, 4.8vw, 22px); line-height: 1.4; outline: none; }
+.mastery-kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
+.mastery-kpi { display: flex; flex-direction: column; gap: 2px; padding: var(--s3) 0; }
+.mastery-kpi:first-child { padding-right: var(--s4); }
+.mastery-kpi:last-child { padding-left: var(--s4); border-left: 1px solid var(--rule); }
+.mastery-kpi-lbl { font: 600 12px/1.5 var(--f-body); letter-spacing: .06em; color: var(--ink-2); }
+.mastery-kpi-val { font: 400 13px/1.2 var(--f-body); color: var(--ink-2); }
+.mastery-kpi-val .num { font-size: 28px; font-weight: 600; color: var(--ink); }
+.mastery-kpi:first-child .mastery-kpi-val .num { color: var(--brass-text); }
+
+.mastery-next-banner { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s5); padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-left: 3px solid var(--brass); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; background: var(--paper-raised); color: var(--ink); }
+.mastery-next-banner .icon-svg { color: var(--brass-edge); }
+.mastery-next-copy { font: 600 14px/1.5 var(--f-body); color: var(--ink); text-wrap: pretty; }
+
+.mastery-list { display: flex; flex-direction: column; gap: var(--s3); }
+.mastery-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--s2); width: 100%; min-height: 84px;
+  padding: var(--s4) var(--s5); border: 1px solid var(--rule); border-radius: var(--r-ctl);
+  background: var(--paper-raised); color: var(--ink); text-align: left;
+}
+.mastery-card[data-state="unstarted"] { border-style: dashed; border-color: var(--rule-strong); background: transparent; }
+.mastery-card[data-state="almost"] { border-color: var(--indigo); box-shadow: inset 3px 0 0 var(--indigo); }
+/* 制覇単元：収蔵銘板（真鍮外枠＋内側5pxの細額縁線） */
+.mastery-card[data-state="mastered"] { border-color: var(--brass); background: var(--paper-raised); outline: 1px solid var(--rule-strong); outline-offset: -5px; }
+.m-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+.m-unit-title-wrap { display: flex; align-items: center; gap: var(--s2); min-width: 0; flex: 1; }
+.m-unit-seal { width: 18px; height: 18px; flex-shrink: 0; color: var(--brass-edge); }
+.m-unit-name { font: 600 16px/1.4 var(--f-head); letter-spacing: .03em; color: var(--ink); text-wrap: pretty; }
+.mastery-card[data-state="unstarted"] .m-unit-name { color: var(--ink-2); }
+.m-state-tag { flex-shrink: 0; padding: 2px var(--s2); border: 1px solid var(--rule-strong); border-radius: var(--r-tag); background: var(--paper); color: var(--ink-2); font: 600 12px/1.4 var(--f-body); letter-spacing: .04em; white-space: nowrap; }
+.mastery-card[data-state="unstarted"] .m-state-tag { border-style: dashed; background: transparent; color: var(--ink-3); }
+.mastery-card[data-state="almost"] .m-state-tag { border-color: var(--indigo); background: var(--indigo-wash); color: var(--indigo); }
+.mastery-card[data-state="mastered"] .m-state-tag { border-color: var(--brass-edge); background: var(--paper); color: var(--brass-text); }
+.m-unit-track { height: 6px; border-radius: var(--r-bar); background: var(--paper-sunk); overflow: hidden; }
+.m-unit-fill { height: 100%; width: 0%; border-radius: inherit; background: var(--indigo); transition: width var(--t-slow) var(--ease); }
+.mastery-card[data-state="mastered"] .m-unit-fill { background: var(--brass); }
+.m-card-foot { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.m-card-stat { font: 400 13px/1.4 var(--f-body); color: var(--ink-2); }
+.m-card-stat strong { font-weight: 600; color: var(--ink); }
+.m-card-nudge { font: 600 12px/1.4 var(--f-body); color: var(--indigo); }
+.m-card-cta { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font: 600 13px/1.4 var(--f-body); color: var(--indigo); white-space: nowrap; }
+.mastery-card[data-state="mastered"] .m-card-cta { color: var(--brass-text); }
+.m-card-cta::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 1.75px 1.75px 0 0; transform: rotate(45deg); }
+
+/* =========================================================
+   2. DRILL & TIME ATTACK
    ========================================================= */
 .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin: 0 0 var(--s2); font-size: 18px; }
 .sec-h span { font: 400 13px/1.5 var(--f-body); color: var(--ink-2); }
@@ -525,6 +637,37 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .streak-note { font: 600 12px/1.4 var(--f-body); color: var(--ink-2); white-space: nowrap; }
 .streak-note.is-hot { color: var(--brass-text); }
 
+/* タイムアタック：構え画面 */
+.ta-ready-pane { display: flex; flex-direction: column; padding: var(--s6) var(--s5); border: 1px solid var(--rule); border-radius: var(--r-face); background: var(--paper-raised); overflow-y: auto; animation: riseIn var(--t-base) var(--ease) both; }
+.ta-ready-title { margin-bottom: var(--s5); font-size: clamp(20px, 5vw, 24px); line-height: 1.4; outline: none; }
+.ta-chrono-frame { display: flex; align-items: baseline; justify-content: center; gap: var(--s2); padding: var(--s4) 0; margin-bottom: var(--s5); border-block: 1px solid var(--ink); background: var(--paper); }
+.ta-chrono-num { font-size: 44px; font-weight: 600; line-height: 1; color: var(--indigo); }
+.ta-chrono-unit { font: 600 12px/1 var(--f-body); letter-spacing: .14em; color: var(--ink-2); }
+.ta-rule-ledger { margin: 0 0 var(--s6); border-top: 1px solid var(--rule); }
+.ta-rule-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.ta-rule-row dt { font-weight: 600; color: var(--ink-2); }
+.ta-rule-row dd { margin: 0; color: var(--ink); }
+.ta-rule-row dd strong { font-size: 18px; color: var(--brass-text); }
+.ta-ready-acts { display: flex; flex-direction: column; gap: var(--s2); }
+
+/* タイムアタック：ドリル中の残り時間バー（連続正解バーと同寸44px） */
+.ta-timer-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 44px; padding: var(--s1) var(--s3); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--paper-raised); transition: border-color var(--t-fast) var(--ease); }
+.ta-timer-left { display: inline-flex; align-items: baseline; gap: 4px; flex-shrink: 0; }
+.ta-timer-left .icon-svg { align-self: center; width: 18px; height: 18px; margin-right: 2px; color: var(--indigo); }
+.ta-time-num { font-size: 20px; font-weight: 600; line-height: 1; color: var(--ink); }
+.ta-time-unit { font: 600 12px/1 var(--f-body); color: var(--ink-2); }
+.ta-timer-track { flex: 1; min-width: 48px; height: 6px; border-radius: var(--r-bar); background: var(--paper-sunk); overflow: hidden; }
+.ta-timer-fill { height: 100%; width: 100%; border-radius: inherit; background: var(--indigo); transition: background-color var(--t-fast) var(--ease); }
+.ta-timer-score { display: inline-flex; align-items: baseline; gap: 4px; flex-shrink: 0; font: 600 13px/1 var(--f-body); color: var(--ink-2); white-space: nowrap; }
+.ta-timer-score strong { font-size: 18px; color: var(--indigo); }
+.ta-timer-bar[data-urgency="warn"] { border-color: var(--brass); }
+.ta-timer-bar[data-urgency="warn"] .ta-timer-fill { background: var(--brass); }
+.ta-timer-bar[data-urgency="warn"] :is(.ta-time-num, .ta-timer-left .icon-svg) { color: var(--brass-text); }
+.ta-timer-bar[data-urgency="critical"] { border-color: var(--wrong); }
+.ta-timer-bar[data-urgency="critical"] .ta-timer-fill { background: var(--wrong); }
+.ta-timer-bar[data-urgency="critical"] :is(.ta-time-num, .ta-timer-left .icon-svg) { color: var(--wrong); }
+body.is-time-attack :where(#drillStreakBar, #drillPileBadge, #postRevealPanel .cls-box) { display: none; }
+
 /* 開始スロット（スクリプト側のタイミングに合わせ寸法・時間は据え置き） */
 .d-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .d-intro { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s6); border: 1px solid var(--rule); border-radius: var(--r-face); background: var(--paper); cursor: pointer; animation: introOut 680ms var(--ease) forwards; }
@@ -539,8 +682,18 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 .study-card { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; padding: var(--s4) var(--s5); border: 1px solid var(--rule); border-radius: var(--r-face); background: var(--paper-raised); overflow: hidden; transition: border-color var(--t-fast) var(--ease); }
 .study-card.is-advancing { --tx: 8px; animation: slideX var(--t-fast) var(--ease) both; }
 .study-card.pop-said { animation: cardSaidPop 210ms var(--ease-reward); }
+/* 正解時の祝福パターン3種（JSでローテーション付与） */
+.study-card.pop-said-1 { animation: cardSaidIndigo 210ms var(--ease-reward); }
+.study-card.pop-said-1 .a-box { background: var(--indigo-wash); border-left-color: var(--indigo); }
+.study-card.pop-said-2 { animation: cardSaidPine 230ms var(--ease-reward); }
+.study-card.pop-said-2 .a-box { background: var(--correct-wash); border-left-color: var(--correct); }
+.study-card.pop-said-3 { animation: cardSaidBrass 240ms var(--ease-reward); }
+.study-card.pop-said-3 .a-box { border-left-color: var(--brass-edge); }
 .study-card.settle-missed { animation: cardMissedSettle 180ms var(--ease); }
 @keyframes cardSaidPop { 0% { border-color: var(--correct); } 45% { transform: scale(1.01); border-color: var(--correct); } 100% { transform: scale(1); } }
+@keyframes cardSaidIndigo { 0% { border-color: var(--indigo); } 42% { transform: scale(1.012); border-color: var(--indigo); } 100% { transform: scale(1); } }
+@keyframes cardSaidPine { 0% { border-color: var(--correct); } 45% { transform: translateY(-3px) scale(1.006); border-color: var(--correct); } 100% { transform: translateY(0) scale(1); } }
+@keyframes cardSaidBrass { 0% { border-color: var(--brass); box-shadow: inset 0 2px 0 var(--brass); } 40% { transform: translateY(-1px) scale(1.014); border-color: var(--brass); box-shadow: inset 0 2px 0 var(--brass); } 100% { transform: translateY(0) scale(1); box-shadow: inset 0 0 0 transparent; } }
 @keyframes cardMissedSettle { 0%, 100% { transform: translateX(0); border-color: var(--wrong); } 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-3px); } }
 
 /* 上部の進捗：20目盛りの横一列 */
@@ -593,7 +746,7 @@ body.gacha-mode .sonner-desc { color: var(--platinum-dim); }
 body.is-quick :where(.study-card.is-advancing, .a-box, .post-pane) { animation: none; }
 body.is-quick .d-bar { transition-duration: 90ms; }
 
-/* 結果（モーメント2：お祝い） */
+/* 結果（お祝いと前回比台帳） */
 .res-sheet { display: flex; flex-direction: column; padding: var(--s6) var(--s5); border: 1px solid var(--rule); border-radius: var(--r-face); background: var(--paper-raised); animation: riseIn var(--t-base) var(--ease) both; }
 .res-art-wrap { max-width: 280px; margin: 0 0 var(--s4); overflow: hidden; }
 .res-art-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 5; object-fit: cover; }
@@ -606,13 +759,18 @@ body.is-quick .d-bar { transition-duration: 90ms; }
 .res-grid > .stat-cell:nth-child(2) { padding-right: var(--s4); }
 .res-grid > .stat-cell:nth-child(3) { padding-left: var(--s4); border-left: 1px solid var(--rule); }
 .stat-main { grid-column: 1 / -1; flex-direction: row; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); padding: var(--s4) 0; }
+.stat-acc-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2); margin-top: 2px; }
+/* 前回セッション比（下降時も罰の赤は使わず、石色の客観表示に留める） */
+.acc-delta { display: inline-flex; align-items: center; padding: 2px var(--s2); border: 1px solid var(--rule-strong); border-radius: var(--r-tag); background: var(--paper); color: var(--ink-2); font: 600 12px/1.4 var(--f-body); white-space: nowrap; }
+.acc-delta[data-trend="up"] { border-color: var(--correct); background: var(--correct-wash); color: var(--correct); }
+.acc-delta[data-trend="down"] { border-color: var(--rule-strong); background: var(--paper-sunk); color: var(--ink-2); }
 .stat-combo { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--s2); }
 .stat-right { text-align: right; }
 .stat-lbl { font: 600 13px/1.5 var(--f-body); letter-spacing: .04em; color: var(--ink-2); }
 .stat-val { font: 600 22px/1.2 var(--f-num); font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0; color: var(--ink); }
 .stat-val-sm { font-size: 22px; }
 .stat-main .stat-val { font-size: 40px; line-height: 1; color: var(--indigo); }
-#resEarnedCoins { color: var(--brass-text); }
+#resEarnedCoins, #taResultCoins { color: var(--brass-text); }
 .stat-sub { font: 400 12px/1.5 var(--f-body); color: var(--ink-3); }
 .perfect-banner { margin-bottom: var(--s6); padding: var(--s3) var(--s4); border-left: 3px solid var(--brass); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; background: var(--paper); color: var(--ink); font: 600 15px/1.6 var(--f-body); }
 .res-badges-box { margin-bottom: var(--s6); }
@@ -784,7 +942,7 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
 .dialog-actions--center { justify-content: stretch; }
 .btn-wide-cta { flex: 1; min-width: 180px; }
 
-/* レベルアップ（節目：静かな版画の額。回転はしない） */
+/* レベルアップ（モーメント2：静かな版画の額＋称号銘札） */
 .lvup-emblem-stage { position: relative; display: grid; place-items: center; width: 112px; height: 112px; margin: var(--s1) 0 var(--s4); }
 .lvup-rays { position: absolute; inset: -6px; border: 1px dashed var(--brass); border-radius: 50%; pointer-events: none; }
 .lvup-art { width: 104px; height: 104px; object-fit: cover; border: 2px solid var(--brass); border-radius: 50%; }
@@ -795,7 +953,62 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
 .lvup-old { font: 600 22px/1 var(--f-num); color: var(--ink-3); }
 .lvup-arrow { font: 600 15px/1 var(--f-body); color: var(--brass-text); }
 .lvup-new { font: 600 40px/1 var(--f-num); color: var(--indigo); animation: fadeIn var(--t-base) var(--ease) 80ms both; }
+.lvup-title-box { margin: 0 0 var(--s4); padding: var(--s2) var(--s3); border-left: 3px solid var(--rule-strong); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; background: var(--paper); }
+.lvup-title-box.is-promoted { border-left-color: var(--brass); }
+.lvup-title-kicker { display: block; font: 600 12px/1.4 var(--f-body); letter-spacing: .08em; color: var(--ink-3); }
+.lvup-title-box.is-promoted .lvup-title-kicker { color: var(--brass-text); }
+.lvup-title-name { font: 600 16px/1.4 var(--f-head); letter-spacing: .04em; color: var(--ink); }
 .lvup-note { margin: 0 0 var(--s6); font: 400 13px/1.6 var(--f-body); color: var(--ink-2); }
+
+/* タイムアタック結果ダイアログ */
+.ta-res-hero { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s3); padding-bottom: var(--s4); }
+.ta-res-main { display: flex; flex-direction: column; gap: 2px; }
+.ta-res-score-line { display: flex; align-items: baseline; gap: var(--s1); }
+.ta-res-score { font-size: 44px; font-weight: 600; line-height: 1; color: var(--indigo); }
+.ta-res-unit { font: 600 16px/1 var(--f-body); color: var(--ink-2); }
+.ta-best-stamp { align-self: center; padding: var(--s1) var(--s3); font-size: 13px; }
+.ta-res-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--s6); border-top: 1px solid var(--rule); }
+.ta-res-grid > .stat-cell:nth-child(odd) { padding-right: var(--s4); }
+.ta-res-grid > .stat-cell:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--rule); }
+
+/* 学習の記録ダイアログ（7日間棒グラフ＋5週間カレンダー） */
+.hist-kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: var(--s6); border-block: 1px solid var(--rule); }
+.hist-kpi-cell { display: flex; flex-direction: column; gap: 2px; padding: var(--s3) var(--s2); }
+.hist-kpi-cell:first-child { padding-left: 0; }
+.hist-kpi-cell + .hist-kpi-cell { border-left: 1px solid var(--rule); padding-left: var(--s3); }
+.hist-kpi-lbl { font: 600 11px/1.4 var(--f-body); letter-spacing: .04em; color: var(--ink-2); }
+.hist-kpi-val { font: 400 12px/1.2 var(--f-body); color: var(--ink-2); white-space: nowrap; }
+.hist-kpi-val .num { font-size: 20px; font-weight: 600; color: var(--ink); }
+
+.hist-sec { margin-bottom: var(--s6); }
+.hist-sec-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-bottom: var(--s3); }
+.hist-sec-h { font-size: 15px; line-height: 1.4; letter-spacing: .03em; color: var(--ink); }
+.hist-sec-sub { font: 400 12px/1.4 var(--f-body); color: var(--ink-2); }
+
+.week-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); align-items: end; padding: var(--s3) 0 var(--s2); border-bottom: 1px solid var(--rule); }
+.w-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.w-val { font-size: 11px; font-weight: 600; line-height: 1; color: var(--ink-2); }
+.w-col.is-today .w-val { color: var(--indigo); }
+.w-track { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 84px; border-radius: var(--r-bar); background: var(--paper-sunk); overflow: hidden; }
+.w-fill { width: 100%; height: 0%; border-radius: var(--r-bar) var(--r-bar) 0 0; background: var(--indigo); transition: height var(--t-slow) var(--ease); }
+.w-col.is-goal-met .w-fill { border-top: 2px solid var(--brass); }
+.w-day { font: 400 11px/1.2 var(--f-body); color: var(--ink-2); white-space: nowrap; }
+.w-col.is-today .w-day { font-weight: 600; color: var(--indigo); }
+.hist-chart-note { margin-top: var(--s2); font: 400 12px/1.5 var(--f-body); color: var(--ink-3); }
+
+.cal-legend { display: inline-flex; align-items: center; gap: 4px; font: 400 11px/1 var(--f-body); color: var(--ink-3); }
+.cal-swatch { width: 10px; height: 10px; border-radius: var(--r-bar); }
+.cal-dow-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; text-align: center; font: 600 11px/1.4 var(--f-body); color: var(--ink-3); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: var(--r-bar); font-size: 11px; line-height: 1.1; }
+.cal-cell[data-lv="0"], .cal-swatch[data-lv="0"] { border: 1px solid var(--rule); background: var(--paper-sunk); color: var(--ink-3); }
+.cal-cell[data-lv="1"], .cal-swatch[data-lv="1"] { border: 1px solid var(--rule-strong); background: var(--indigo-wash); color: var(--ink); }
+.cal-cell[data-lv="2"], .cal-swatch[data-lv="2"] { background: var(--indigo-mid); color: var(--paper-raised); }
+.cal-cell[data-lv="3"], .cal-swatch[data-lv="3"] { background: var(--indigo-hover); color: var(--paper-raised); }
+.cal-cell[data-lv="4"], .cal-swatch[data-lv="4"] { background: var(--indigo); color: var(--paper); }
+.cal-cell.is-future { border: 1px dashed var(--rule); background: transparent; color: var(--ink-3); opacity: .45; }
+.cal-cell.is-today { outline: 2px solid var(--ink); outline-offset: 1px; font-weight: 600; }
+.cal-date { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
 
 /* 実績バッジ図鑑 */
 .badge-prog-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); font: 400 13px/1.5 var(--f-body); color: var(--ink-2); }
@@ -865,7 +1078,9 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
 
 /* ---------- 320px 幅 ---------- */
 @media (max-width: 359px) {
+  dialog.app-dialog { padding: var(--s4); }
   .vital-box { padding: var(--s4); }
+  .review-cell { margin: 0 calc(var(--s4) * -1); padding: var(--s4); }
   .growth-cell { margin: 0 calc(var(--s4) * -1) calc(var(--s4) * -1); padding: var(--s4); }
   .goal-cell { padding-bottom: var(--s4); gap: var(--s3); }
   .ring-wrap, .goal-ring-svg { width: 72px; height: 72px; }
@@ -874,6 +1089,9 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   .res-title { font-size: 21px; }
   .q-text { font-size: 18px; }
   .study-card { padding: var(--s3) var(--s4); }
+  .mastery-card { padding: var(--s3) var(--s4); }
+  .ta-ready-pane { padding: var(--s4); }
+  .week-chart { gap: 4px; }
 }
 
 /* ---------- HOVER（色だけを変える。位置は動かさない） ---------- */
@@ -901,6 +1119,9 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   .cls-btn:hover:not([aria-checked="true"]) { background: var(--paper); color: var(--ink); }
   .goal-opt-btn:hover:not([aria-checked="true"]) { background: var(--paper); color: var(--ink); }
   .search-clear:hover { color: var(--ink); }
+  .mastery-card:hover:not(:disabled) { background: var(--paper); border-color: var(--ink-3); }
+  .mastery-card[data-state="almost"]:hover:not(:disabled) { border-color: var(--indigo-hover); }
+  .mastery-card[data-state="mastered"]:hover:not(:disabled) { border-color: var(--brass-edge); }
 }
 
 /* ---------- ENTRANCE & MOMENTS（no-preference のときだけ動きを足す。初期状態が最終形） ---------- */
@@ -949,6 +1170,11 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M4 19h16"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21"/><path d="M9 3v15M15 6v15"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5M12 2v3M18.5 5.5l1.5-1.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></symbol>
+  <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="5.8"/><path d="M9.3 12.2l1.9 1.9 3.7-3.8"/></symbol>
   <symbol id="c-UR" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><polygon points="8,1.6 9.5,6.5 14.4,8 9.5,9.5 8,14.4 6.5,9.5 1.6,8 6.5,6.5"/></symbol>
   <symbol id="c-SR" viewBox="0 0 16 16"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8"/><polygon points="8,4.6 11.4,8 8,11.4 4.6,8"/></symbol>
   <symbol id="c-R" viewBox="0 0 16 16"><polygon points="8,1.6 13.6,4.8 13.6,11.2 8,14.4 2.4,11.2 2.4,4.8"/><circle cx="8" cy="8" r="1.8"/></symbol>
@@ -1023,9 +1249,24 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
         <button type="button" id="openGoalBtn" class="vital-act" aria-label="今日の目標と学習設定を開く">設定</button>
       </div>
 
+      <div id="homeReviewRow" class="review-cell">
+        <div class="review-meta">
+          <div class="review-head">
+            <svg class="icon-svg review-ic" aria-hidden="true"><use href="#i-review"/></svg>
+            <span class="review-title">今日の復習</span>
+            <span id="homeReviewBadge" class="review-count-pill"><strong id="homeReviewCount" class="num">0</strong> 問</span>
+          </div>
+          <p id="homeReviewSub" class="review-sub">過去の回答履歴から復習時期が来た問題を集めます</p>
+        </div>
+        <button type="button" id="startReviewBtn" class="btn btn-primary btn-review-go" disabled>復習を開始する</button>
+      </div>
+
       <div class="growth-cell">
         <div class="lv-row">
-          <span class="lv-badge">Lv.<span id="homeLevel">1</span></span>
+          <div class="lv-ident">
+            <span class="lv-badge">Lv.<span id="homeLevel">1</span></span>
+            <span id="homeTitleBadge" class="lv-title-chip">地図帳の見習い</span>
+          </div>
           <span class="lv-xp-txt">累計 <strong id="homeXp">0</strong> XP（次まで <span id="homeXpRem">100 XP</span>）</span>
         </div>
         <div class="xp-track" role="progressbar" id="homeXpBarWrap" aria-label="次のレベルまでの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1036,12 +1277,72 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
             <svg class="icon-svg" aria-hidden="true"><use href="#i-streak"/></svg>
             <span><strong id="homeStreakDays">0</strong>日連続</span>
           </div>
-          <button type="button" id="openBadgesBtn" class="vital-act">
-            <svg class="icon-svg" aria-hidden="true"><use href="#i-medal"/></svg>
-            <span>実績 <strong id="homeBadgeUnlocked">0</strong>/<span id="homeBadgeTotal">12</span></span>
-          </button>
+          <div class="meta-acts">
+            <button type="button" id="openHistoryBtn" class="vital-act">
+              <svg class="icon-svg" aria-hidden="true"><use href="#i-calendar"/></svg>
+              <span>学習記録を開く</span>
+            </button>
+            <button type="button" id="openBadgesBtn" class="vital-act">
+              <svg class="icon-svg" aria-hidden="true"><use href="#i-medal"/></svg>
+              <span>実績 <strong id="homeBadgeUnlocked">0</strong>/<span id="homeBadgeTotal">12</span></span>
+            </button>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section id="homeMissionSection" class="mission-box tabular" aria-labelledby="homeMissionHeading">
+      <div class="mission-head">
+        <h2 id="homeMissionHeading" class="mission-h">今日取り組む3つの課題</h2>
+        <span id="homeMissionSummary" class="mission-sum">受取 <strong id="homeMissionClaimed">0</strong> / 3</span>
+      </div>
+      <ul id="homeMissionList" class="mission-list">
+        <li class="mission-row" data-mission-slot="0" data-state="progress">
+          <div class="mission-top">
+            <span class="mission-title" id="missionTitle0">問題を10問回答する</span>
+            <span class="mission-reward" id="missionReward0"><svg class="icon-svg" aria-hidden="true"><use href="#i-coin"/></svg>+<span class="num">15</span></span>
+          </div>
+          <div class="mission-bottom">
+            <div class="mission-prog-wrap">
+              <div class="mission-track" role="progressbar" id="missionBarWrap0" aria-label="課題1の進捗" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                <div class="mission-fill" id="missionFill0"></div>
+              </div>
+              <span class="mission-frac num" id="missionFrac0">0 / 10</span>
+            </div>
+            <button type="button" id="missionClaimBtn0" class="btn mission-claim-btn" data-mission-index="0" disabled>報酬を受け取る</button>
+          </div>
+        </li>
+        <li class="mission-row" data-mission-slot="1" data-state="progress">
+          <div class="mission-top">
+            <span class="mission-title" id="missionTitle1">5問連続で「言えた」を達成する</span>
+            <span class="mission-reward" id="missionReward1"><svg class="icon-svg" aria-hidden="true"><use href="#i-coin"/></svg>+<span class="num">20</span></span>
+          </div>
+          <div class="mission-bottom">
+            <div class="mission-prog-wrap">
+              <div class="mission-track" role="progressbar" id="missionBarWrap1" aria-label="課題2の進捗" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+                <div class="mission-fill" id="missionFill1"></div>
+              </div>
+              <span class="mission-frac num" id="missionFrac1">0 / 5</span>
+            </div>
+            <button type="button" id="missionClaimBtn1" class="btn mission-claim-btn" data-mission-index="1" disabled>報酬を受け取る</button>
+          </div>
+        </li>
+        <li class="mission-row" data-mission-slot="2" data-state="progress">
+          <div class="mission-top">
+            <span class="mission-title" id="missionTitle2">ドリルを1周完了する</span>
+            <span class="mission-reward" id="missionReward2"><svg class="icon-svg" aria-hidden="true"><use href="#i-coin"/></svg>+<span class="num">25</span></span>
+          </div>
+          <div class="mission-bottom">
+            <div class="mission-prog-wrap">
+              <div class="mission-track" role="progressbar" id="missionBarWrap2" aria-label="課題3の進捗" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                <div class="mission-fill" id="missionFill2"></div>
+              </div>
+              <span class="mission-frac num" id="missionFrac2">0 / 1</span>
+            </div>
+            <button type="button" id="missionClaimBtn2" class="btn mission-claim-btn" data-mission-index="2" disabled>報酬を受け取る</button>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section class="prog-box" aria-label="全体の学習進捗">
@@ -1059,6 +1360,16 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
         <span class="leg-cell"><span class="leg-dot dot-1" aria-hidden="true"></span>うろ覚え <strong id="statCls1">0</strong></span>
         <span class="leg-cell"><span class="leg-dot dot-2" aria-hidden="true"></span>未定着 <strong id="statCls2">0</strong></span>
         <span class="leg-cell"><span class="leg-dot dot-0" aria-hidden="true"></span>未分類 <strong id="statCls0">0</strong></span>
+      </div>
+      <div class="prog-foot tabular">
+        <div class="prog-mastery-wrap">
+          <span>単元制覇：<strong id="homeMasteredUnits">0</strong> / <span id="homeTotalUnits">11</span></span>
+          <span id="homeMasteryNudge" class="mastery-inline-nudge" hidden></span>
+        </div>
+        <button type="button" id="openMasteryBtn" class="vital-act">
+          <svg class="icon-svg" aria-hidden="true"><use href="#i-map"/></svg>
+          <span>単元マップを開く</span>
+        </button>
       </div>
     </section>
 
@@ -1120,6 +1431,18 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
         <button type="button" id="startDrillBtn" class="btn btn-primary btn-start tabular">ドリルを開始する</button>
         <p id="startEmptyHint" class="start-hint" hidden>選択した条件に一致する問題がありません。</p>
       </div>
+
+      <div id="homeTimeAttackRow" class="ta-entry-row tabular">
+        <div class="ta-entry-meta">
+          <div class="ta-entry-head">
+            <svg class="icon-svg" aria-hidden="true"><use href="#i-timer"/></svg>
+            <span class="ta-entry-title">60秒タイムアタック</span>
+            <span id="homeTaBestTag" class="ta-best-chip">自己ベスト <strong id="homeTaBestScore" class="num">0</strong> 問</span>
+          </div>
+          <p class="ta-entry-sub">制限時間60秒で何問「言えた」かを全問ランダム出題で計測します</p>
+        </div>
+        <button type="button" id="openTimeAttackBtn" class="btn">タイムアタックを始める</button>
+      </div>
     </section>
 
     <section id="panelCatalog" role="tabpanel" aria-labelledby="tabCatalogBtn" hidden>
@@ -1159,6 +1482,35 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
     </section>
   </main>
 
+  <section id="viewMastery" class="view" aria-label="単元マスタリーマップ" hidden>
+    <header class="subview-top">
+      <button type="button" id="masteryBackHomeBtn" class="btn btn-subtle"><svg class="icon-svg" aria-hidden="true"><use href="#i-back"/></svg>ホームへ戻る</button>
+      <span id="masteryProfTag" class="d-prof-tag" title="現在の記録プロフィール">佑</span>
+    </header>
+
+    <div class="mastery-hero">
+      <span class="kicker">UNIT MASTERY ATLAS</span>
+      <h2 id="masteryViewTitle" class="mastery-title" tabindex="-1">11単元の定着状況から演習を選べます</h2>
+      <div class="mastery-kpi-row tabular">
+        <div class="mastery-kpi">
+          <span class="mastery-kpi-lbl">制覇した単元</span>
+          <span class="mastery-kpi-val"><span id="masteryClearedUnits" class="num">0</span> <small>/ <span id="masteryTotalUnits">11</span> 単元</small></span>
+        </div>
+        <div class="mastery-kpi">
+          <span class="mastery-kpi-lbl">覚えた問題数</span>
+          <span class="mastery-kpi-val"><span id="masteryTotalMastered" class="num">0</span> <small>/ <span id="masteryTotalQuestions">230</span> 問</small></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="masteryNextBanner" class="mastery-next-banner tabular" hidden>
+      <svg class="icon-svg" aria-hidden="true"><use href="#i-seal"/></svg>
+      <p id="masteryNextCopy" class="mastery-next-copy"></p>
+    </div>
+
+    <ul id="masteryUnitList" class="mastery-list tabular" aria-label="単元別の到達状態一覧"></ul>
+  </section>
+
   <section id="viewDrill" class="view" aria-label="ドリル" hidden>
     <header class="d-top">
       <div class="d-bar-main">
@@ -1192,6 +1544,33 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
     </header>
 
     <div class="d-stage">
+      <div id="timeAttackReadyPane" class="ta-ready-pane tabular" hidden>
+        <span class="kicker">60-SECOND TIME ATTACK</span>
+        <h2 id="taReadyTitle" class="ta-ready-title" tabindex="-1">60秒間で言えた問題数を計測します</h2>
+        <div class="ta-chrono-frame" aria-hidden="true">
+          <span class="ta-chrono-num num">60.0</span>
+          <span class="ta-chrono-unit">SECONDS</span>
+        </div>
+        <dl class="ta-rule-ledger">
+          <div class="ta-rule-row">
+            <dt>出題範囲</dt>
+            <dd>全 <span id="taReadyTotalQ">230</span> 問からランダム出題</dd>
+          </div>
+          <div class="ta-rule-row">
+            <dt>計測方法</dt>
+            <dd>答えを表示して「言えた」の数で記録</dd>
+          </div>
+          <div class="ta-rule-row">
+            <dt>自己ベスト</dt>
+            <dd><strong id="taReadyBestScore" class="num">0</strong> 問</dd>
+          </div>
+        </dl>
+        <div class="ta-ready-acts">
+          <button type="button" id="startTimeAttackBtn" class="btn btn-primary btn-start">計測を開始する</button>
+          <button type="button" id="taReadyBackBtn" class="btn">ホームへ戻る</button>
+        </div>
+      </div>
+
       <div id="drillIntroOverlay" class="d-intro" hidden aria-hidden="true">
         <span class="intro-kicker">GEOGRAPHY DRILL</span>
         <div class="slot-win">
@@ -1206,6 +1585,21 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
       </div>
 
       <div id="drillActivePane" class="d-pane">
+        <div id="drillTimerBar" class="ta-timer-bar tabular" data-urgency="normal" hidden aria-label="タイムアタック残り時間とスコア">
+          <div class="ta-timer-left">
+            <svg class="icon-svg" aria-hidden="true"><use href="#i-timer"/></svg>
+            <span id="taTimeRemaining" class="ta-time-num num">60.0</span><span class="ta-time-unit">秒</span>
+          </div>
+          <div class="ta-timer-track" aria-hidden="true">
+            <div id="taTimeFill" class="ta-timer-fill"></div>
+          </div>
+          <div class="ta-timer-score">
+            <span>言えた</span>
+            <strong id="taLiveScore" class="num">0</strong>
+            <span>問</span>
+          </div>
+        </div>
+
         <div id="drillStreakBar" class="streak-bar tabular" data-tier="1" aria-label="連続正解ストリーク">
           <div class="streak-head">
             <span id="drillComboText" class="combo-count">0連続</span>
@@ -1280,7 +1674,10 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
           <div class="stat-cell stat-main">
             <div>
               <span class="stat-lbl">正答率（言えた）</span>
-              <div id="resAccuracyVal" class="stat-val">0%</div>
+              <div class="stat-acc-row">
+                <div id="resAccuracyVal" class="stat-val">0%</div>
+                <span id="resAccuracyDelta" class="acc-delta" data-trend="flat" hidden>前回比 ±0%</span>
+              </div>
             </div>
             <div class="stat-right">
               <span id="resAnsweredStat" class="stat-lbl">回答 0 問</span>
@@ -1455,9 +1852,115 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
     <span class="lvup-arrow" aria-hidden="true">→</span>
     <span id="lvUpNew" class="lvup-new">Lv.2</span>
   </div>
+  <div id="lvUpTitleBox" class="lvup-title-box">
+    <span id="lvUpTitleLabel" class="lvup-title-kicker">現在の称号</span>
+    <p id="lvUpTitleName" class="lvup-title-name">地図帳の見習い</p>
+  </div>
   <p id="lvUpNote" class="lvup-note tabular">累計 100 XP 到達 ・ 次のレベルまで 200 XP</p>
   <div class="dialog-actions dialog-actions--center">
     <button type="button" id="levelUpCloseBtn" class="btn btn-primary btn-wide-cta">次へ進む</button>
+  </div>
+  </dialog>
+
+  <!-- Time Attack Result Dialog -->
+  <dialog id="timeAttackResultDialog" class="app-dialog" aria-labelledby="taResultTitle">
+  <div class="dlg-head">
+    <h2 id="taResultTitle" class="dialog-title">60秒間の計測が終了しました</h2>
+    <button type="button" id="taResultCloseTopBtn" class="link-btn" aria-label="結果画面を閉じる"><svg class="icon-svg" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="ta-res-hero tabular">
+    <div class="ta-res-main">
+      <span class="stat-lbl">言えた問題数（60秒）</span>
+      <div class="ta-res-score-line">
+        <span id="taResultScore" class="ta-res-score num">0</span>
+        <span class="ta-res-unit">問</span>
+      </div>
+    </div>
+    <span id="taNewBestBadge" class="goal-stamp ta-best-stamp" hidden>
+      <svg class="icon-svg" aria-hidden="true"><use href="#i-medal"/></svg>
+      <span>自己ベスト更新</span>
+    </span>
+  </div>
+  <div class="ta-res-grid tabular">
+    <div class="stat-cell">
+      <span class="stat-lbl">自己ベスト記録</span>
+      <span id="taResultBest" class="stat-val stat-val-sm">0 問</span>
+      <span id="taResultBestSub" class="stat-sub">これまでの最高記録</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-lbl">正答率・回答数</span>
+      <span id="taResultAccuracy" class="stat-val stat-val-sm">0%</span>
+      <span id="taResultAnswered" class="stat-sub">回答 0 問（言えなかった 0）</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-lbl">獲得コイン</span>
+      <span id="taResultCoins" class="stat-val stat-val-sm">+0</span>
+      <span id="taResultCoinsSub" class="stat-sub">所持 0 コイン</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-lbl">獲得XP</span>
+      <span id="taResultXp" class="stat-val stat-val-sm">+0</span>
+      <span id="taResultXpSub" class="stat-sub">最大コンボ 0連続</span>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" id="taResultHomeBtn" class="btn">ホームへ戻る</button>
+    <button type="button" id="taRetryBtn" class="btn btn-primary">もう一度計測する</button>
+  </div>
+  </dialog>
+
+  <!-- Study Activity Log Dialog -->
+  <dialog id="historyDialog" class="app-dialog" aria-labelledby="historyDialogTitle">
+  <div class="dlg-head">
+    <h2 id="historyDialogTitle" class="dialog-title">日々の回答数と継続状況を確認できます</h2>
+    <button type="button" id="historyCloseTopBtn" class="link-btn" aria-label="学習記録を閉じる"><svg class="icon-svg" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="hist-kpi-strip tabular">
+    <div class="hist-kpi-cell">
+      <span class="hist-kpi-lbl">現在の連続</span>
+      <span class="hist-kpi-val"><strong id="histCurrentStreak" class="num">0</strong> <small>日</small></span>
+    </div>
+    <div class="hist-kpi-cell">
+      <span class="hist-kpi-lbl">35日間の学習日</span>
+      <span class="hist-kpi-val"><strong id="histActiveDays" class="num">0</strong> <small>/ 35日</small></span>
+    </div>
+    <div class="hist-kpi-cell">
+      <span class="hist-kpi-lbl">35日間の回答</span>
+      <span class="hist-kpi-val"><strong id="histRecentTotal" class="num">0</strong> <small>問</small></span>
+    </div>
+  </div>
+
+  <section class="hist-sec tabular" aria-labelledby="histWeekHeading">
+    <div class="hist-sec-head">
+      <h3 id="histWeekHeading" class="hist-sec-h">直近7日間に回答した問題数</h3>
+      <span id="histWeekSum" class="hist-sec-sub">合計 0 問</span>
+    </div>
+    <div id="histWeekChart" class="week-chart" role="list" aria-label="直近7日間の曜日別回答数"></div>
+    <p class="hist-chart-note">1日の目標数を達成した日は、棒の上端に真鍮の印が付きます。</p>
+  </section>
+
+  <section class="hist-sec tabular" aria-labelledby="histCalHeading">
+    <div class="hist-sec-head">
+      <h3 id="histCalHeading" class="hist-sec-h">直近5週間に記録した学習カレンダー</h3>
+      <div class="cal-legend" aria-label="回答数の濃淡凡例">
+        <span>少</span>
+        <span class="cal-swatch" data-lv="0"></span>
+        <span class="cal-swatch" data-lv="1"></span>
+        <span class="cal-swatch" data-lv="2"></span>
+        <span class="cal-swatch" data-lv="3"></span>
+        <span class="cal-swatch" data-lv="4"></span>
+        <span>多</span>
+      </div>
+    </div>
+    <div class="cal-dow-row" aria-hidden="true">
+      <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+    </div>
+    <div id="histCalendarGrid" class="cal-grid" role="grid" aria-label="直近5週間の日別回答数カレンダー"></div>
+    <p id="histRangeLabel" class="hist-chart-note tabular"></p>
+  </section>
+
+  <div class="dialog-actions">
+    <button type="button" id="historyCloseBtn" class="btn btn-primary">学習記録を閉じる</button>
   </div>
   </dialog>
 
@@ -1478,7 +1981,7 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   </div>
   </dialog>
 
-  <!-- Daily Goal, Quick Pace & Audio Settings Dialog -->
+  <!-- Daily Goal, Quick Pace, Audio & Haptics Settings Dialog -->
   <dialog id="goalDialog" class="app-dialog" aria-labelledby="goalDialogTitle">
   <div class="dlg-head">
     <h2 id="goalDialogTitle" class="dialog-title">今日の目標・学習設定</h2>
@@ -1513,6 +2016,16 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
         </div>
         <button type="button" id="goalQuickToggleBtn" class="ui-switch" role="switch" aria-checked="false" aria-labelledby="goalQuickLabel">
           <span id="goalQuickState" class="sw-state" aria-hidden="true">オフ</span>
+          <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
+        </button>
+      </div>
+      <div id="goalVibeRow" class="opt-toggle-row">
+        <div class="opt-copy">
+          <span id="goalVibeLabel" class="opt-copy-title">バイブレーション（触覚フィードバック）</span>
+          <span id="goalVibeSub" class="opt-copy-sub">対応端末のみ：判定や課題達成時に短い振動を返します</span>
+        </div>
+        <button type="button" id="goalVibeToggleBtn" class="ui-switch" role="switch" aria-checked="true" aria-labelledby="goalVibeLabel">
+          <span id="goalVibeState" class="sw-state" aria-hidden="true">オン</span>
           <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
         </button>
       </div>
@@ -1651,6 +2164,14 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 22;
 const CLS_LABELS = ['未分類', 'うろ覚え', 'まだ覚えていない', '覚えた'];
 const RARITY_FULL = { UR: 'ULTRA RARE', SR: 'SUPER RARE', R: 'RARE', N: 'NORMAL' };
 const LOCK_MS = { N: 240, R: 310, SR: 420, UR: 620 };
+const REVIEW_SESSION_LIMIT = 25;
+const TIME_ATTACK_MS = 60000;
+const MAX_SESSION_HISTORY = 30;
+const MAX_ACTIVITY_DAYS = 120;
+const SRS_BASE_DAYS = [1, 3, 7, 14, 30];
+const JP_DAYS = ['日', '月', '火', '水', '木', '金', '土'];
+const POP_SAID_CLASSES = ['pop-said', 'pop-said-1', 'pop-said-2', 'pop-said-3'];
+const CAN_VIBRATE = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 
 const ROSTER_GROUPS = [
   { rarity: 'UR', rate: 2, video: 'assets/gacha-ur.mp4', chars: ['高井先生', 'ritasy'] },
@@ -1661,6 +2182,30 @@ const ROSTER_GROUPS = [
 const ALL_CHARS = ROSTER_GROUPS.flatMap((g) => g.chars.map((name) => ({ name, rarity: g.rarity })));
 const VALID_CHARS = new Set(ALL_CHARS.map((c) => c.name));
 const UR_CHARS = new Set(ROSTER_GROUPS[0].chars);
+
+const COLLECTION_MILESTONES = [
+  { count: 3, reward: 30 },
+  { count: 6, reward: 50 },
+  { count: 9, reward: 80 },
+  { count: ALL_CHARS.length, reward: 150 }
+];
+
+const DAILY_MISSION_POOLS = [
+  [
+    { id: 'm0_ans10', type: 'answered', title: '問題を10問回答する', target: 10, reward: 15 },
+    { id: 'm0_said8', type: 'said', title: '問題を8問「言えた」にする', target: 8, reward: 15 }
+  ],
+  [
+    { id: 'm1_combo5', type: 'maxCombo', title: '5問連続で「言えた」を達成する', target: 5, reward: 20 },
+    { id: 'm1_ans20', type: 'answered', title: '問題を20問回答する', target: 20, reward: 20 },
+    { id: 'm1_weak5', type: 'weakAnswered', title: 'うろ覚え・未定着の問題を5問解く', target: 5, reward: 20 }
+  ],
+  [
+    { id: 'm2_sess1', type: 'sessions', title: 'ドリルを1周完了する', target: 1, reward: 25 },
+    { id: 'm2_said15', type: 'said', title: '問題を15問「言えた」にする', target: 15, reward: 25 },
+    { id: 'm2_ta1', type: 'taPlayed', title: 'タイムアタックを1回完走する', target: 1, reward: 30 }
+  ]
+];
 
 const norm = (s) => {
   const t = String(s || '');
@@ -1685,7 +2230,7 @@ for (const item of QUESTIONS) {
 const mqReduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const isReduced = () => Boolean(mqReduce.matches);
 
-// LEVEL & XP FORMULA: threshold(L) = 50 * (L - 1) * L, step(L -> L+1) = 100 * L
+// LEVEL, XP & TITLE DERIVATION
 const levelThreshold = (lv) => 50 * (lv - 1) * lv;
 function getLevelInfo(rawXp) {
   const xp = Number.isFinite(rawXp) && rawXp >= 0 ? Math.floor(rawXp) : 0;
@@ -1698,12 +2243,31 @@ function getLevelInfo(rawXp) {
   return { level: lv, xp, into, need, rem: Math.max(0, need - into), pct: Math.min(100, Math.round((into / need) * 100)) };
 }
 
-// LOCAL CALENDAR HELPERS
+function getTitleForLevel(level) {
+  const lv = Number.isFinite(level) ? Math.floor(level) : 1;
+  if (lv >= 25) return '地球儀の賢者';
+  if (lv >= 20) return '世界地誌の編纂者';
+  if (lv >= 15) return '統計と図表の解読手';
+  if (lv >= 11) return '諸地域を巡る探求者';
+  if (lv >= 8) return '気候帯の観測者';
+  if (lv >= 5) return '地形を辿る測量手';
+  if (lv >= 3) return '方位を読む旅人';
+  return '地図帳の見習い';
+}
+
+// LOCAL CALENDAR & DETERMINISTIC SEED HELPERS
 function getLocalDateKey(d = new Date()) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+function addCalendarDays(dateKey, days) {
+  const baseKey = /^\d{4}-\d{2}-\d{2}$/.test(dateKey || '') ? dateKey : getLocalDateKey();
+  const [y, m, d] = baseKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return getLocalDateKey(dt);
 }
 function diffCalendarDays(prevKey, currKey) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(prevKey || '') || !/^\d{4}-\d{2}-\d{2}$/.test(currKey || '')) return NaN;
@@ -1720,6 +2284,21 @@ function getActiveStreakInfo(streakObj) {
   if (diff === 0) return { displayDays: days, studiedToday: true };
   if (diff === 1 || diff < 0) return { displayDays: days, studiedToday: false };
   return { displayDays: 0, studiedToday: false };
+}
+function hashSeed(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+function pickSeededIndex(seed, slot, len) {
+  let t = (seed + Math.imul(slot + 1, 0x6D2B79F5)) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  const u = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  return Math.floor(u * len);
 }
 
 // BADGE DEFINITIONS (12 Badges)
@@ -1740,8 +2319,44 @@ const BADGE_DEFS = [
 const VALID_BADGES = new Set(BADGE_DEFS.map((b) => b.id));
 
 // PROFILE DATA NORMALIZATION, V1 MIGRATION & PERSISTENCE
+function makeEmptyMissionStats() {
+  return { answered: 0, said: 0, maxCombo: 0, sessions: 0, weakAnswered: 0, taPlayed: 0 };
+}
+
 function makeEmptyProfileData() {
-  return { schema: 'geoDrillWeb.profileData', version: SCHEMA_VERSION, coins: 0, xp: 0, quick: false, muted: isReduced(), mutedExplicit: false, dailyGoal: 20, daily: { date: getLocalDateKey(), count: 0, celebratedDate: '' }, streak: { days: 0, best: 0, lastDate: '' }, stats: { totalAnswers: 0, maxCombo: 0, gachaPulls: 0 }, owned: [], badges: {}, per: {} };
+  return {
+    schema: 'geoDrillWeb.profileData',
+    version: SCHEMA_VERSION,
+    coins: 0,
+    xp: 0,
+    quick: false,
+    muted: isReduced(),
+    mutedExplicit: false,
+    dailyGoal: 20,
+    daily: { date: getLocalDateKey(), count: 0, celebratedDate: '' },
+    streak: { days: 0, best: 0, lastDate: '' },
+    stats: { totalAnswers: 0, maxCombo: 0, gachaPulls: 0 },
+    owned: [],
+    badges: {},
+    per: {},
+    questionMeta: {},
+    sessionHistory: [],
+    dailyActivity: {},
+    dailyMissions: { date: '', stats: makeEmptyMissionStats(), items: [] },
+    timeAttackBest: { score: 0, accuracy: 0, answered: 0, updatedAt: null },
+    vibrateEnabled: false,
+    collectionMilestones: []
+  };
+}
+
+function pruneDailyActivity(actMap) {
+  if (!actMap || typeof actMap !== 'object') return;
+  const keys = Object.keys(actMap).sort();
+  if (keys.length <= MAX_ACTIVITY_DAYS) return;
+  const excess = keys.length - MAX_ACTIVITY_DAYS;
+  for (let i = 0; i < excess; i += 1) {
+    delete actMap[keys[i]];
+  }
 }
 
 function sanitizeProfileData(raw) {
@@ -1793,17 +2408,143 @@ function sanitizeProfileData(raw) {
   if (raw.badges && typeof raw.badges === 'object' && !Array.isArray(raw.badges)) {
     for (const [bid, ts] of Object.entries(raw.badges)) { if (VALID_BADGES.has(bid) && typeof ts === 'string' && ts) base.badges[bid] = ts; }
   }
+  // 1. questionMeta
+  if (raw.questionMeta && typeof raw.questionMeta === 'object' && !Array.isArray(raw.questionMeta)) {
+    for (const [k, v] of Object.entries(raw.questionMeta)) {
+      const idx = Number(k);
+      if (!Number.isInteger(idx) || idx < 0 || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+      const lastAnsweredAt = Number.isFinite(v.lastAnsweredAt) && v.lastAnsweredAt >= 0 ? Math.floor(v.lastAnsweredAt) : 0;
+      const streak = Number.isFinite(v.streak) && v.streak >= 0 ? Math.floor(v.streak) : 0;
+      const dueDate = typeof v.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.dueDate) ? v.dueDate : '';
+      const lastResult = v.lastResult === 'missed' ? 'missed' : 'said';
+      if (dueDate) {
+        base.questionMeta[String(idx)] = { lastAnsweredAt, streak, dueDate, lastResult };
+      }
+    }
+  }
+  // 2. sessionHistory
+  if (Array.isArray(raw.sessionHistory)) {
+    const cleanHist = [];
+    for (const it of raw.sessionHistory) {
+      if (!it || typeof it !== 'object' || Array.isArray(it)) continue;
+      const date = typeof it.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(it.date) ? it.date : getLocalDateKey();
+      const timestamp = Number.isFinite(it.timestamp) && it.timestamp >= 0 ? Math.floor(it.timestamp) : 0;
+      const mode = typeof it.mode === 'string' && it.mode ? it.mode.slice(0, 40) : 'all';
+      const answered = Number.isFinite(it.answered) && it.answered >= 0 ? Math.floor(it.answered) : 0;
+      const correct = Number.isFinite(it.correct) && it.correct >= 0 ? Math.min(answered, Math.floor(it.correct)) : 0;
+      const accuracy = Number.isFinite(it.accuracy)
+        ? Math.max(0, Math.min(100, Math.round(it.accuracy)))
+        : (answered > 0 ? Math.round((correct / answered) * 100) : 0);
+      cleanHist.push({ date, timestamp, mode, answered, correct, accuracy });
+    }
+    base.sessionHistory = cleanHist.slice(-MAX_SESSION_HISTORY);
+  }
+  // 3. dailyActivity
+  if (raw.dailyActivity && typeof raw.dailyActivity === 'object' && !Array.isArray(raw.dailyActivity)) {
+    for (const [dk, cnt] of Object.entries(raw.dailyActivity)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dk) && Number.isFinite(cnt) && cnt >= 0) {
+        base.dailyActivity[dk] = Math.floor(cnt);
+      }
+    }
+  }
+  if (base.daily.count > 0 && /^\d{4}-\d{2}-\d{2}$/.test(base.daily.date)) {
+    base.dailyActivity[base.daily.date] = Math.max(base.dailyActivity[base.daily.date] || 0, base.daily.count);
+  }
+  pruneDailyActivity(base.dailyActivity);
+  // 4. dailyMissions
+  if (raw.dailyMissions && typeof raw.dailyMissions === 'object' && !Array.isArray(raw.dailyMissions)) {
+    const dm = raw.dailyMissions;
+    const dmDate = typeof dm.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dm.date) ? dm.date : '';
+    const st = makeEmptyMissionStats();
+    if (dm.stats && typeof dm.stats === 'object' && !Array.isArray(dm.stats)) {
+      for (const sk of Object.keys(st)) {
+        if (Number.isFinite(dm.stats[sk]) && dm.stats[sk] >= 0) st[sk] = Math.floor(dm.stats[sk]);
+      }
+    }
+    const items = [];
+    if (Array.isArray(dm.items) && dm.items.length === 3) {
+      for (const m of dm.items) {
+        if (!m || typeof m !== 'object' || Array.isArray(m)) break;
+        const id = typeof m.id === 'string' && m.id ? m.id : '';
+        const type = typeof m.type === 'string' && Object.prototype.hasOwnProperty.call(st, m.type) ? m.type : '';
+        const title = typeof m.title === 'string' && m.title ? m.title : '';
+        const target = Number.isFinite(m.target) && m.target >= 1 ? Math.floor(m.target) : 0;
+        const reward = Number.isFinite(m.reward) && m.reward >= 1 ? Math.floor(m.reward) : 0;
+        const progress = Number.isFinite(m.progress) && m.progress >= 0 ? Math.floor(m.progress) : 0;
+        const claimed = Boolean(m.claimed);
+        if (!id || !type || !title || !target || !reward) break;
+        items.push({ id, type, title, target, progress: Math.min(target, progress), reward, claimed });
+      }
+    }
+    if (dmDate && items.length === 3) {
+      base.dailyMissions = { date: dmDate, stats: st, items };
+    }
+  }
+  // 5. timeAttackBest
+  if (raw.timeAttackBest && typeof raw.timeAttackBest === 'object' && !Array.isArray(raw.timeAttackBest)) {
+    const tb = raw.timeAttackBest;
+    const score = Number.isFinite(tb.score) && tb.score >= 0 ? Math.floor(tb.score) : 0;
+    const answered = Number.isFinite(tb.answered) && tb.answered >= 0 ? Math.max(score, Math.floor(tb.answered)) : score;
+    const accuracy = Number.isFinite(tb.accuracy) && tb.accuracy >= 0 ? Math.min(100, Math.round(tb.accuracy)) : 0;
+    const updatedAt = typeof tb.updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(tb.updatedAt) ? tb.updatedAt : null;
+    base.timeAttackBest = { score, accuracy, answered, updatedAt };
+  }
+  // 6. vibrateEnabled (Default: false per contract supplement)
+  base.vibrateEnabled = typeof raw.vibrateEnabled === 'boolean' ? raw.vibrateEnabled : false;
+  // 7. collectionMilestones (One-time collection milestone bonus tracking)
+  if (Array.isArray(raw.collectionMilestones)) {
+    for (const mc of raw.collectionMilestones) {
+      if (Number.isInteger(mc) && mc > 0 && !base.collectionMilestones.includes(mc)) {
+        base.collectionMilestones.push(mc);
+      }
+    }
+  } else {
+    for (const m of COLLECTION_MILESTONES) {
+      if (base.owned.length >= m.count && !base.collectionMilestones.includes(m.count)) {
+        base.collectionMilestones.push(m.count);
+      }
+    }
+  }
   return base;
 }
 
-function ensureDailyFresh(prof) {
+function ensureDailyMissions(prof, profId) {
   const today = getLocalDateKey();
+  const dm = prof.dailyMissions;
+  if (dm && dm.date === today && Array.isArray(dm.items) && dm.items.length === 3) return false;
+  const seed = hashSeed(`${today}:${profId || 'default'}`);
+  const items = DAILY_MISSION_POOLS.map((pool, slot) => {
+    const def = pool[pickSeededIndex(seed, slot, pool.length)];
+    return {
+      id: def.id,
+      type: def.type,
+      title: def.title,
+      target: def.target,
+      progress: 0,
+      reward: def.reward,
+      claimed: false
+    };
+  });
+  prof.dailyMissions = {
+    date: today,
+    stats: makeEmptyMissionStats(),
+    items
+  };
+  return true;
+}
+
+function ensureDailyFresh(prof, profId) {
+  const today = getLocalDateKey();
+  let changed = false;
   if (prof.daily.date !== today) {
     prof.daily.date = today;
     prof.daily.count = 0;
-    return true;
+    changed = true;
   }
-  return false;
+  if (ensureDailyMissions(prof, profId)) {
+    changed = true;
+  }
+  return changed;
 }
 
 function syncSilentBadges(prof) {
@@ -1825,11 +2566,19 @@ function saveProfileDataById(id, dataObj) {
 function loadProfileDataById(id) {
   try {
     const raw = localStorage.getItem(PROFILE_DATA_PREFIX + id);
-    if (!raw) return makeEmptyProfileData();
+    if (!raw) {
+      const fresh = makeEmptyProfileData();
+      ensureDailyFresh(fresh, id);
+      return fresh;
+    }
     const parsed = sanitizeProfileData(JSON.parse(raw));
-    ensureDailyFresh(parsed);
+    ensureDailyFresh(parsed, id);
     return parsed;
-  } catch (_) { return makeEmptyProfileData(); }
+  } catch (_) {
+    const fallback = makeEmptyProfileData();
+    ensureDailyFresh(fallback, id);
+    return fallback;
+  }
 }
 
 function saveProfilesMeta(meta) {
@@ -1881,7 +2630,9 @@ function bootstrapProfiles() {
       }
     }
   } catch (_) { migrated = true; }
+  ensureDailyFresh(yuData, yuId);
   const hibiData = makeEmptyProfileData();
+  ensureDailyFresh(hibiData, hibiId);
   saveProfileDataById(yuId, yuData);
   saveProfileDataById(hibiId, hibiData);
   const meta = { schema: 'geoDrillWeb.profiles', version: SCHEMA_VERSION, activeId: yuId, migratedV1: migrated, migratedAt: migrated ? nowIso : null, list: [ { id: yuId, name: '佑', createdAt: nowIso }, { id: hibiId, name: 'ひびきんぐ', createdAt: nowIso } ] };
@@ -1895,13 +2646,33 @@ const saveState = () => saveProfileDataById(profilesMeta.activeId, state);
 const getActiveProfileEntry = () => profilesMeta.list.find((p) => p.id === profilesMeta.activeId) || profilesMeta.list[0];
 const getRec = (i) => (state.per[i] ||= { cls: 0, miss: 0, said: 0 });
 
+// SHARED RUNTIME STATE
+let curView = 'home';
+let session = null;
+let tIntro = null;
+let taRaf = 0;
+let pendingTaLevelUp = null;
+let judgeLock = false;
+let drillKb = false;
+let gachaPlaying = false;
+let gachaLock = false;
+let pendingPull = null;
+let videoProgressConfirmed = false;
+let tTapFallback = null;
+let tWatchdog = null;
+let tLockTimer = null;
+let ritasyFallbackStep = 0;
+const sessionNew = new Set();
+let lastPulled = '';
+
 // DOM REFERENCES & ACCESSIBILITY PRIMITIVES
 const el = {};
 document.querySelectorAll('[id]').forEach((n) => { el[n.id] = n; });
 const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
 const clsBtns = Array.from(document.querySelectorAll('.cls-btn'));
 const goalOptBtns = Array.from(document.querySelectorAll('.goal-opt-btn'));
-const streakPipNodes = Array.from(el.streakPips.querySelectorAll('.s-pip'));
+const streakPipNodes = el.streakPips ? Array.from(el.streakPips.querySelectorAll('.s-pip')) : [];
+const defaultVibeSubText = el.goalVibeSub ? el.goalVibeSub.textContent : '';
 
 const on = (n, ev, fn, opts) => n && n.addEventListener(ev, fn, opts);
 const makeEl = (tag, cls, text) => {
@@ -1938,7 +2709,11 @@ const announce = (msg) => {
 };
 
 const focusSafe = (n) => {
-  if (n && typeof n.focus === 'function' && n.isConnected && !n.hidden && !n.disabled) n.focus({ preventScroll: true });
+  if (!n || typeof n.focus !== 'function' || !n.isConnected || n.hidden || n.disabled) return;
+  if (!/^(BUTTON|INPUT|SELECT|TEXTAREA|A|SUMMARY)$/.test(n.tagName) && !n.hasAttribute('tabindex')) {
+    n.setAttribute('tabindex', '-1');
+  }
+  n.focus({ preventScroll: true });
 };
 const isKb = (ev) => Boolean((ev && ev.detail === 0) || (document.activeElement && document.activeElement.matches(':focus-visible')));
 
@@ -1990,7 +2765,7 @@ bindOptionalArt(el.gachaIdleImg, el.gachaIdleCover, false);
 bindOptionalArt(el.lvUpCrestImg, el.lvUpEmblemStage, false);
 bindOptionalArt(el.resLaurelImg, el.resArtWrap, true);
 
-// WEBAUDIO SYNTHESIZER
+// WEBAUDIO SYNTHESIZER & HAPTICS
 let audioCtx = null;
 let lastCoinTickAt = 0;
 
@@ -2027,12 +2802,18 @@ function playSfx(kind, param) {
   if (state.muted) return;
   const ctx = ensureAudio();
   if (!ctx) return;
-  if (kind === 'tap') playTone(ctx, 520, 0, 0.024, 'triangle', 0.03, 430); else if (kind === 'said') {
+  if (kind === 'tap') {
+    playTone(ctx, 520, 0, 0.024, 'triangle', 0.03, 430);
+  } else if (kind === 'reveal') {
+    playTone(ctx, 440, 0, 0.04, 'sine', 0.032, 540);
+  } else if (kind === 'said') {
     const semi = Math.min(8, Math.max(0, (param || 1) - 1));
     const root = 523.25 * Math.pow(2, semi / 12);
     playTone(ctx, root, 0, 0.095, 'triangle', 0.082, root * 1.04);
     playTone(ctx, root * 1.5, 0.038, 0.13, 'sine', 0.07);
-  } else if (kind === 'missed') playTone(ctx, 310, 0, 0.11, 'sine', 0.05, 262); else if (kind === 'coin') {
+  } else if (kind === 'missed') {
+    playTone(ctx, 310, 0, 0.11, 'sine', 0.05, 262);
+  } else if (kind === 'coin') {
     const now = performance.now();
     if (now - lastCoinTickAt < 58) return;
     lastCoinTickAt = now;
@@ -2048,21 +2829,50 @@ function playSfx(kind, param) {
         ? [493.88, 622.25, 739.99, 987.77]
         : [440, 554.37, 659.25, 880];
     notes.forEach((f, i) => playTone(ctx, f, i * 0.052, 0.18, i === notes.length - 1 ? 'triangle' : 'sine', 0.076));
-  } else if (kind === 'levelUp') {
+  } else if (kind === 'levelUp' || kind === 'titleUp') {
     const fanfare = [523.25, 659.25, 783.99, 987.77, 1046.5];
     const times = [0, 0.07, 0.14, 0.22, 0.31];
     fanfare.forEach((f, i) => playTone(ctx, f, times[i], i === 4 ? 0.38 : 0.17, 'triangle', 0.086));
     playTone(ctx, 523.25, 0.31, 0.36, 'sine', 0.048);
+    if (kind === 'titleUp') {
+      playTone(ctx, 1318.5, 0.39, 0.32, 'sine', 0.064);
+      playTone(ctx, 1567.98, 0.46, 0.36, 'triangle', 0.058);
+    }
   } else if (kind === 'badge' || kind === 'goal') {
     const chime = kind === 'goal' ? [587.33, 739.99, 880, 1174.66] : [659.25, 783.99, 987.77, 1318.5];
     chime.forEach((f, i) => playTone(ctx, f, i * 0.058, 0.22, 'sine', 0.07));
+  } else if (kind === 'unitMaster') {
+    const seal = [440, 554.37, 659.25, 880, 1108.73];
+    seal.forEach((f, i) => playTone(ctx, f, i * 0.055, i === 4 ? 0.3 : 0.17, i === 4 ? 'triangle' : 'sine', 0.072));
+  } else if (kind === 'missionDone') {
+    [523.25, 659.25, 987.77].forEach((f, i) => playTone(ctx, f, i * 0.055, 0.16, 'sine', 0.062));
+  } else if (kind === 'missionClaim' || kind === 'bonus') {
+    [659.25, 880, 1318.5, 1760].forEach((f, i) => playTone(ctx, f, i * 0.045, 0.18, i === 3 ? 'triangle' : 'sine', 0.065));
+  } else if (kind === 'taStart') {
+    playTone(ctx, 587.33, 0, 0.07, 'triangle', 0.065);
+    playTone(ctx, 880, 0.085, 0.16, 'triangle', 0.078);
+  } else if (kind === 'taTick') {
+    playTone(ctx, param === 1 ? 880 : 660, 0, 0.045, 'sine', 0.045);
+  } else if (kind === 'taFinish') {
+    playTone(ctx, 783.99, 0, 0.14, 'triangle', 0.072);
+    playTone(ctx, 659.25, 0.11, 0.14, 'triangle', 0.068);
+    playTone(ctx, 523.25, 0.22, 0.28, 'sine', 0.072);
+  } else if (kind === 'newBest') {
+    [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => playTone(ctx, f, i * 0.055, i === 4 ? 0.34 : 0.18, 'triangle', 0.078));
   } else if (kind === 'summon') {
     playTone(ctx, 220, 0, 0.19, 'triangle', 0.062, 330);
     playTone(ctx, 660, 0.06, 0.16, 'sine', 0.044, 880);
   } else if (kind === 'gachaNew') {
     const chord = param === 'UR' ? [587.33, 880, 1174.66, 1567.98, 1760] : [523.25, 659.25, 783.99, 1046.5];
     chord.forEach((f, i) => playTone(ctx, f, i * 0.06, 0.28, 'sine', 0.074));
-  } else if (kind === 'gachaReveal') playTone(ctx, param === 'UR' || param === 'SR' ? 783.99 : 523.25, 0, 0.15, 'sine', 0.054);
+  } else if (kind === 'gachaReveal') {
+    playTone(ctx, param === 'UR' || param === 'SR' ? 783.99 : 523.25, 0, 0.15, 'sine', 0.054);
+  }
+}
+
+function triggerVibrate(pattern) {
+  if (!CAN_VIBRATE || !state.vibrateEnabled || isReduced()) return;
+  try { navigator.vibrate(pattern); } catch (_) {}
 }
 
 function syncMuteUI() {
@@ -2093,9 +2903,38 @@ function toggleMute() {
 
 for (const btn of [el.homeMuteBtn, el.drillMuteBtn, el.gachaMuteBtn, el.goalMuteToggleBtn]) { on(btn, 'click', toggleMute); }
 
+function syncVibeUI() {
+  if (!el.goalVibeToggleBtn) return;
+  if (!CAN_VIBRATE) {
+    el.goalVibeToggleBtn.disabled = true;
+    setSwitch(el.goalVibeToggleBtn, false);
+    if (el.goalVibeState) el.goalVibeState.textContent = '非対応';
+    if (el.goalVibeSub) el.goalVibeSub.textContent = 'お使いのブラウザは振動機能に対応していません';
+    return;
+  }
+  const vibeOn = Boolean(state.vibrateEnabled);
+  el.goalVibeToggleBtn.disabled = false;
+  setSwitch(el.goalVibeToggleBtn, vibeOn);
+  if (el.goalVibeState) el.goalVibeState.textContent = vibeOn ? 'オン' : 'オフ';
+  if (el.goalVibeSub && defaultVibeSubText) el.goalVibeSub.textContent = defaultVibeSubText;
+}
+
+function toggleVibration() {
+  if (!CAN_VIBRATE) return;
+  state.vibrateEnabled = !state.vibrateEnabled;
+  saveState();
+  syncVibeUI();
+  playSfx('tap');
+  if (state.vibrateEnabled) triggerVibrate(12);
+  announce(state.vibrateEnabled ? '振動をオンにしました' : '振動をオフにしました');
+}
+on(el.goalVibeToggleBtn, 'click', toggleVibration);
+
 const DEDICATED_SFX_IDS = new Set([
   'judgeSaidBtn', 'judgeMissedBtn', 'gachaSummonBtn', 'gachaAgainBtn',
-  'homeMuteBtn', 'drillMuteBtn', 'gachaMuteBtn', 'goalMuteToggleBtn'
+  'homeMuteBtn', 'drillMuteBtn', 'gachaMuteBtn', 'goalMuteToggleBtn',
+  'goalVibeToggleBtn', 'startTimeAttackBtn', 'revealAnswerBtn',
+  'missionClaimBtn0', 'missionClaimBtn1', 'missionClaimBtn2'
 ]);
 on(document, 'click', (e) => {
   const b = e.target.closest('button, summary');
@@ -2103,7 +2942,7 @@ on(document, 'click', (e) => {
   playSfx('tap');
 });
 
-// CANVAS SPARKLE & FOIL CONFETTI ENGINE (Token-driven colors, milestone-only bursts)
+// CANVAS SPARKLE, CONFETTI & 3-PATTERN SAID CELEBRATION ENGINE
 const fxCtx = el.fxCanvas ? el.fxCanvas.getContext('2d') : null;
 let particles = [];
 let fxRaf = 0;
@@ -2123,26 +2962,111 @@ function resizeFxCanvas() {
 resizeFxCanvas();
 on(window, 'resize', resizeFxCanvas);
 
-function spawnSparkles(originEl, count, mode, spreadY) {
-  if (!fxCtx || isReduced()) return;
-  const cols = mode === 'gacha'
-    ? readTokenPalette(['--g-plat', '--g-gold', '--g-gi', '--p-r-line'])
-    : readTokenPalette(['--acc', '--p-indigo-600', '--gold-b', '--gold-f', '--sheet']);
-  if (!cols.length) return;
+function getOriginCoords(originEl, yRatio) {
   let cx = window.innerWidth * 0.5;
   let cy = window.innerHeight * 0.45;
   if (originEl && originEl.getBoundingClientRect) {
     const r = originEl.getBoundingClientRect();
     if (r.width > 0 || r.height > 0) {
       cx = r.left + r.width * 0.5;
-      cy = r.top + r.height * 0.35;
+      cy = r.top + r.height * (yRatio ?? 0.35);
     }
   }
+  return { cx, cy };
+}
+
+function capParticles() {
+  if (particles.length > 180) {
+    particles.splice(0, particles.length - 180);
+  }
+}
+
+function spawnSparkles(originEl, count, mode, spreadY) {
+  if (!fxCtx || isReduced()) return;
+  const cols = mode === 'gacha'
+    ? readTokenPalette(['--g-plat', '--g-gold', '--g-gi', '--p-r-line'])
+    : readTokenPalette(['--acc', '--p-indigo-600', '--gold-b', '--gold-f', '--sheet']);
+  if (!cols.length) return;
+  const { cx, cy } = getOriginCoords(originEl, 0.35);
   for (let i = 0; i < count; i += 1) {
     const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.35;
     const speed = 2.3 + Math.random() * (spreadY || 5.4);
-    particles.push({ x: cx + (Math.random() - 0.5) * 32, y: cy + (Math.random() - 0.5) * 14, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.3, size: 3 + Math.random() * 4, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.2, shape: i % 3 === 0 ? 'star' : 'foil', color: cols[i % cols.length], life: 0, maxLife: 28 + Math.floor(Math.random() * 20) });
+    particles.push({ x: cx + (Math.random() - 0.5) * 32, y: cy + (Math.random() - 0.5) * 14, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.3, gravity: 0.21, size: 3 + Math.random() * 4, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.2, shape: i % 3 === 0 ? 'star' : 'foil', color: cols[i % cols.length], life: 0, maxLife: 28 + Math.floor(Math.random() * 20) });
   }
+  capParticles();
+  if (!fxRaf) fxRaf = requestAnimationFrame(stepParticles);
+}
+
+function spawnSaidCelebration(originEl, variant) {
+  if (!fxCtx || isReduced()) return;
+  const { cx, cy } = getOriginCoords(originEl, 0.42);
+  const v = ((variant % 3) + 3) % 3;
+  if (v === 0) {
+    // 0: 藍の刻印 (#1F3A5F × #FBF8F1) 菱形粒が左右斜め上へ散る
+    const cols = ['#1F3A5F', '#FBF8F1'];
+    for (let i = 0; i < 12; i += 1) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const baseAngle = side < 0 ? -Math.PI * 0.72 : -Math.PI * 0.28;
+      const angle = baseAngle + (Math.random() - 0.5) * 0.36;
+      const speed = 2.8 + Math.random() * 3.4;
+      particles.push({
+        x: cx + side * (12 + Math.random() * 22),
+        y: cy + (Math.random() - 0.5) * 16,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.8,
+        gravity: 0.16,
+        size: 3.4 + Math.random() * 2.8,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.16,
+        shape: 'diamond',
+        color: cols[i % cols.length],
+        life: 0,
+        maxLife: 24 + Math.floor(Math.random() * 14)
+      });
+    }
+  } else if (v === 1) {
+    // 1: 青松の揚 (#2F6B4E × #C29A4B) 十字粒が上向きに浮かぶ
+    const cols = ['#2F6B4E', '#C29A4B'];
+    for (let i = 0; i < 12; i += 1) {
+      particles.push({
+        x: cx + (Math.random() - 0.5) * 84,
+        y: cy + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: -2.2 - Math.random() * 2.5,
+        gravity: 0.04,
+        size: 3.2 + Math.random() * 2.6,
+        rot: (Math.random() - 0.5) * 0.4,
+        vrot: (Math.random() - 0.5) * 0.08,
+        shape: 'cross',
+        color: cols[i % cols.length],
+        life: 0,
+        maxLife: 26 + Math.floor(Math.random() * 14)
+      });
+    }
+  } else {
+    // 2: 真鍮の栞 (#C29A4B × #8A96A2) 細粒が放射状に広がる
+    const cols = ['#C29A4B', '#8A96A2'];
+    const cnt = 14;
+    for (let i = 0; i < cnt; i += 1) {
+      const angle = (i / cnt) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+      const speed = 2.4 + Math.random() * 3.2;
+      particles.push({
+        x: cx + (Math.random() - 0.5) * 18,
+        y: cy + (Math.random() - 0.5) * 14,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.5,
+        gravity: 0.09,
+        size: 2.6 + Math.random() * 2.4,
+        rot: angle,
+        vrot: (Math.random() - 0.5) * 0.14,
+        shape: 'grain',
+        color: cols[i % cols.length],
+        life: 0,
+        maxLife: 24 + Math.floor(Math.random() * 14)
+      });
+    }
+  }
+  capParticles();
   if (!fxRaf) fxRaf = requestAnimationFrame(stepParticles);
 }
 
@@ -2155,7 +3079,7 @@ function stepParticles() {
     if (p.life >= p.maxLife) continue;
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.21;
+    p.vy += p.gravity ?? 0.21;
     p.vx *= 0.985;
     p.rot += p.vrot;
     const alpha = 1 - Math.pow(p.life / p.maxLife, 1.6);
@@ -2164,8 +3088,8 @@ function stepParticles() {
     fxCtx.rotate(p.rot);
     fxCtx.globalAlpha = Math.max(0, alpha);
     fxCtx.fillStyle = p.color;
+    const s = p.size;
     if (p.shape === 'star') {
-      const s = p.size;
       fxCtx.beginPath();
       fxCtx.moveTo(0, -s);
       fxCtx.lineTo(s * 0.3, -s * 0.3);
@@ -2177,7 +3101,25 @@ function stepParticles() {
       fxCtx.lineTo(-s * 0.3, -s * 0.3);
       fxCtx.closePath();
       fxCtx.fill();
-    } else { fxCtx.fillRect(-p.size * 0.65, -p.size * 0.38, p.size * 1.3, p.size * 0.76); }
+    } else if (p.shape === 'diamond') {
+      fxCtx.beginPath();
+      fxCtx.moveTo(0, -s * 1.15);
+      fxCtx.lineTo(s * 0.78, 0);
+      fxCtx.lineTo(0, s * 1.15);
+      fxCtx.lineTo(-s * 0.78, 0);
+      fxCtx.closePath();
+      fxCtx.fill();
+    } else if (p.shape === 'cross') {
+      const t = Math.max(1.2, s * 0.36);
+      fxCtx.fillRect(-t * 0.5, -s, t, s * 2);
+      fxCtx.fillRect(-s, -t * 0.5, s * 2, t);
+    } else if (p.shape === 'grain') {
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, s * 0.55, 0, Math.PI * 2);
+      fxCtx.fill();
+    } else {
+      fxCtx.fillRect(-s * 0.65, -s * 0.38, s * 1.3, s * 0.76);
+    }
     fxCtx.restore();
     next.push(p);
   }
@@ -2276,7 +3218,6 @@ function dismissToastItem(item) {
 function pushToast(opts) {
   if (!el.badgeToastHost || !opts) return;
   const { key = '', tone = 'default', icon = 'i-info', title = '', badge = '', desc = '', duration = 2800, accumulate = 0, onTap = null } = opts;
-  // Coalesce identical rapid-fire notifications in-place
   if (key) {
     const existing = activeToasts.find((t) => t.key === key && !t.closing);
     if (existing) {
@@ -2293,7 +3234,6 @@ function pushToast(opts) {
         existing.descEl.hidden = !desc;
       }
       existing.node.dataset.tone = tone;
-      // Move updated toast to front of stack (slot 0)
       const curIdx = activeToasts.indexOf(existing);
       if (curIdx > 0) {
         activeToasts.splice(curIdx, 1);
@@ -2350,7 +3290,11 @@ function flushDeferredToasts() {
 
 // DIALOG MANAGEMENT (Stack-Safe Focus Restoration via WeakMap)
 const dlgReturnMap = new WeakMap();
-const ALL_DIALOGS = [el.abortDialog, el.levelUpDialog, el.badgeDialog, el.goalDialog, el.profileDialog, el.deleteProfDialog, el.probDialog];
+const ALL_DIALOGS = [
+  el.abortDialog, el.levelUpDialog, el.badgeDialog, el.goalDialog,
+  el.profileDialog, el.deleteProfDialog, el.probDialog,
+  el.timeAttackResultDialog, el.historyDialog
+];
 const anyDialogOpen = () => ALL_DIALOGS.some((d) => d && d.open);
 
 function openDialog(dlg, triggerEl, firstFocusEl) {
@@ -2386,19 +3330,51 @@ function closeDialog(dlg, afterClose) {
   setTimeout(done, 175);
 }
 
+function resumeTimeAttackIfPaused() {
+  if (session && session.mode === 'timeAttack' && session.taPaused && !session.taFinished) {
+    session.taPaused = false;
+    session.taLastTs = performance.now();
+  }
+}
+
+function maybeShowPendingTaLevelUp(fallbackFocusEl) {
+  if (pendingTaLevelUp) {
+    const lv = pendingTaLevelUp;
+    pendingTaLevelUp = null;
+    triggerLevelUpModal(lv.from, lv.to, fallbackFocusEl || (lv.kb ? el.openTimeAttackBtn : null));
+    return true;
+  }
+  if (fallbackFocusEl) focusSafe(fallbackFocusEl);
+  return false;
+}
+
+function closeTaResultToHome() {
+  closeDialog(el.timeAttackResultDialog, () => {
+    if (curView !== 'home') switchView('home', null);
+    maybeShowPendingTaLevelUp(el.openTimeAttackBtn);
+  });
+}
+
 for (const dlg of ALL_DIALOGS) {
   if (!dlg) continue;
   if (dlg !== el.levelUpDialog) {
-    on(dlg, 'click', (e) => { if (e.target === dlg) closeDialog(dlg); });
+    on(dlg, 'click', (e) => {
+      if (e.target !== dlg) return;
+      if (dlg === el.abortDialog) closeDialog(dlg, () => { resumeTimeAttackIfPaused(); focusSafe(el.drillAbortBtn); });
+      else if (dlg === el.timeAttackResultDialog) closeTaResultToHome();
+      else closeDialog(dlg);
+    });
   }
   on(dlg, 'cancel', (e) => {
     e.preventDefault();
     if (dlg === el.levelUpDialog) dismissLevelUpDialog();
+    else if (dlg === el.abortDialog) closeDialog(dlg, () => { resumeTimeAttackIfPaused(); focusSafe(el.drillAbortBtn); });
+    else if (dlg === el.timeAttackResultDialog) closeTaResultToHome();
     else closeDialog(dlg);
   });
 }
 
-// BADGE EVALUATION & LEVEL UP CELEBRATION
+// BADGE EVALUATION & LEVEL UP / TITLE CELEBRATION
 function evaluateBadges(deferToast) {
   const nowIso = new Date().toISOString();
   const newlyUnlocked = [];
@@ -2416,7 +3392,7 @@ function evaluateBadges(deferToast) {
     for (const b of newlyUnlocked) {
       deferredMilestoneToasts.push({ key: `badge:${b.id}`, tone: 'gold', icon: b.icon, title: b.name, badge: '実績解除', desc: b.desc, duration: 3800, sfx: 'badge', sparkle: true, onTap: () => { if (curView === 'home') openBadgeEncyclopedia(null); } });
     }
-    if (!deferToast && !el.levelUpDialog.open) flushDeferredToasts();
+    if (!deferToast && (!el.levelUpDialog || !el.levelUpDialog.open)) flushDeferredToasts();
   }
   return newlyUnlocked;
 }
@@ -2426,14 +3402,23 @@ let afterLevelUpFocus = null;
 function triggerLevelUpModal(oldLv, newLv, nextFocusEl) {
   afterLevelUpFocus = nextFocusEl || null;
   const info = getLevelInfo(state.xp);
-  el.lvUpOld.textContent = `Lv.${oldLv}`;
-  el.lvUpNew.textContent = `Lv.${newLv}`;
-  el.lvUpNote.textContent = `累計 ${info.xp} XP 到達 ・ 次の Lv.${newLv + 1} まであと ${info.rem} XP`;
+  const oldTitle = getTitleForLevel(oldLv);
+  const newTitle = getTitleForLevel(newLv);
+  const promoted = oldTitle !== newTitle;
+  if (el.lvUpOld) el.lvUpOld.textContent = `Lv.${oldLv}`;
+  if (el.lvUpNew) el.lvUpNew.textContent = `Lv.${newLv}`;
+  if (el.lvUpNote) el.lvUpNote.textContent = `累計 ${info.xp} XP 到達 ・ 次の Lv.${newLv + 1} まであと ${info.rem} XP`;
+  if (el.lvUpTitleBox) el.lvUpTitleBox.classList.toggle('is-promoted', promoted);
+  if (el.lvUpTitleLabel) el.lvUpTitleLabel.textContent = promoted ? '新しい称号を獲得' : '現在の称号';
+  if (el.lvUpTitleName) el.lvUpTitleName.textContent = newTitle;
   replayAnim(el.lvUpNew, 'lvup-new', false);
-  playSfx('levelUp');
+  playSfx(promoted ? 'titleUp' : 'levelUp');
+  triggerVibrate([18, 50, 30]);
   spawnSparkles(null, 32, 'study', 6.4);
   openDialog(el.levelUpDialog, null, el.levelUpCloseBtn);
-  announce(`レベルアップ。レベル${oldLv}からレベル${newLv}に上がりました。`);
+  announce(promoted
+    ? `レベルアップ。レベル${oldLv}からレベル${newLv}に上がり、新しい称号「${newTitle}」を獲得しました。`
+    : `レベルアップ。レベル${oldLv}からレベル${newLv}に上がりました。`);
 }
 
 function dismissLevelUpDialog() {
@@ -2446,23 +3431,468 @@ function dismissLevelUpDialog() {
 }
 on(el.levelUpCloseBtn, 'click', dismissLevelUpDialog);
 
+// SPACED REPETITION (FORGETTING CURVE) SCHEDULING
+function updateQuestionMetaOnJudge(qIdx, said, todayStr, isReviewMode) {
+  const key = String(qIdx);
+  const prev = state.questionMeta[key];
+  const rec = getRec(qIdx);
+  const cls = rec.cls ?? 0;
+  if (said) {
+    const streak = (prev?.streak || 0) + 1;
+    const baseDays = SRS_BASE_DAYS[Math.min(streak - 1, SRS_BASE_DAYS.length - 1)];
+    let intervalDays = baseDays;
+    if (cls === 2) intervalDays = Math.min(intervalDays, 1);
+    else if (cls === 1) intervalDays = Math.min(intervalDays, 3);
+    state.questionMeta[key] = {
+      lastAnsweredAt: Date.now(),
+      streak,
+      dueDate: addCalendarDays(todayStr, intervalDays),
+      lastResult: 'said'
+    };
+    if (session && session.deferredReviewMissed) session.deferredReviewMissed.delete(qIdx);
+  } else {
+    const wasDue = !prev || !prev.dueDate || prev.dueDate <= todayStr;
+    if (isReviewMode && wasDue && session && session.deferredReviewMissed) {
+      // Keep due until round finishes or user answers "said", preventing loss on mid-round abort
+      session.deferredReviewMissed.add(qIdx);
+      state.questionMeta[key] = {
+        lastAnsweredAt: Date.now(),
+        streak: 0,
+        dueDate: prev?.dueDate && prev.dueDate <= todayStr ? prev.dueDate : todayStr,
+        lastResult: 'missed'
+      };
+    } else {
+      state.questionMeta[key] = {
+        lastAnsweredAt: Date.now(),
+        streak: 0,
+        dueDate: addCalendarDays(todayStr, 1),
+        lastResult: 'missed'
+      };
+    }
+  }
+}
+
+function flushDeferredReviewMisses() {
+  if (!session || !session.deferredReviewMissed || !session.deferredReviewMissed.size) return;
+  const today = getLocalDateKey();
+  const tomorrow = addCalendarDays(today, 1);
+  for (const qIdx of session.deferredReviewMissed) {
+    const key = String(qIdx);
+    const meta = state.questionMeta[key];
+    if (meta && meta.dueDate <= today) {
+      meta.dueDate = tomorrow;
+    }
+  }
+  session.deferredReviewMissed.clear();
+}
+
+function hasAnyStudyHistory() {
+  if ((state.stats?.totalAnswers || 0) > 0) return true;
+  if (Object.keys(state.questionMeta).length > 0) return true;
+  for (const r of Object.values(state.per)) {
+    if (r && ((r.said || 0) + (r.miss || 0) > 0 || (r.cls ?? 0) !== 0)) return true;
+  }
+  return false;
+}
+
+function getDueReviewList(todayStr = getLocalDateKey()) {
+  const due = [];
+  for (const q of QUESTIONS) {
+    const idx = q.idx;
+    const rec = state.per[idx];
+    const cls = rec?.cls ?? 0;
+    const miss = rec?.miss || 0;
+    const meta = state.questionMeta[String(idx)];
+    if (meta && meta.dueDate) {
+      if (meta.dueDate <= todayStr) {
+        due.push({ idx, dueDate: meta.dueDate, cls, miss });
+      }
+    } else if (cls !== 3 && (cls === 2 || miss > 0)) {
+      due.push({ idx, dueDate: todayStr, cls, miss });
+    }
+  }
+  due.sort((a, b) => {
+    if (a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
+    const aCls2 = a.cls === 2 ? 0 : 1;
+    const bCls2 = b.cls === 2 ? 0 : 1;
+    if (aCls2 !== bCls2) return aCls2 - bCls2;
+    if (b.miss !== a.miss) return b.miss - a.miss;
+    return a.idx - b.idx;
+  });
+  return due.map((x) => x.idx);
+}
+
+// UNIT MASTERY MAP ENGINE
+function getUnitMasteryStats() {
+  const units = [];
+  let clearedUnits = 0;
+  let totalMastered = 0;
+  for (const u of UNITS) {
+    const total = u.indices.length;
+    let mastered = 0;
+    let touched = 0;
+    for (const i of u.indices) {
+      const rec = state.per[i];
+      const cls = rec?.cls ?? 0;
+      if (cls === 3) mastered += 1;
+      if (cls !== 0 || Boolean(state.questionMeta[String(i)]) || ((rec?.said || 0) + (rec?.miss || 0)) > 0) {
+        touched += 1;
+      }
+    }
+    totalMastered += mastered;
+    const rem = Math.max(0, total - mastered);
+    const ratio = total > 0 ? mastered / total : 0;
+    const pct = total > 0 ? Math.round(ratio * 100) : 0;
+    let stateKey = 'unstarted';
+    let stateLabel = '未着手';
+    if (mastered === total && total > 0) {
+      stateKey = 'mastered';
+      stateLabel = '単元制覇';
+      clearedUnits += 1;
+    } else if (mastered > 0 && (rem <= 3 || ratio >= 0.8)) {
+      stateKey = 'almost';
+      stateLabel = 'あと少し';
+    } else if (touched > 0) {
+      stateKey = 'progress';
+      stateLabel = '進行中';
+    }
+    units.push({ name: u.name, indices: u.indices, total, mastered, touched, rem, ratio, pct, stateKey, stateLabel });
+  }
+  const sortByClosest = (a, b) => (a.rem !== b.rem ? a.rem - b.rem : b.ratio - a.ratio);
+  const almostCandidates = units.filter((u) => u.stateKey === 'almost').sort(sortByClosest);
+  const nextCandidates = units.filter((u) => u.stateKey !== 'mastered' && u.mastered > 0).sort(sortByClosest);
+  return {
+    units,
+    clearedUnits,
+    totalUnits: UNITS.length,
+    totalMastered,
+    almostTarget: almostCandidates[0] || null,
+    nextBannerTarget: nextCandidates[0] || null
+  };
+}
+
+function renderMasteryView() {
+  if (!el.viewMastery) return;
+  const active = getActiveProfileEntry();
+  if (el.masteryProfTag) el.masteryProfTag.textContent = active.name;
+  const m = getUnitMasteryStats();
+  if (el.masteryClearedUnits) el.masteryClearedUnits.textContent = String(m.clearedUnits);
+  if (el.masteryTotalUnits) el.masteryTotalUnits.textContent = String(m.totalUnits);
+  if (el.masteryTotalMastered) el.masteryTotalMastered.textContent = String(m.totalMastered);
+  if (el.masteryTotalQuestions) el.masteryTotalQuestions.textContent = String(QUESTIONS.length);
+  if (el.masteryNextBanner && el.masteryNextCopy) {
+    if (m.totalUnits > 0 && m.clearedUnits === m.totalUnits) {
+      el.masteryNextBanner.hidden = false;
+      el.masteryNextCopy.textContent = `全${m.totalUnits}単元を制覇しました。すべての銘板が収蔵されています`;
+    } else if (m.nextBannerTarget) {
+      el.masteryNextBanner.hidden = false;
+      el.masteryNextCopy.textContent = `あと ${m.nextBannerTarget.rem} 問で「${m.nextBannerTarget.name}」を単元制覇できます`;
+    } else {
+      el.masteryNextBanner.hidden = true;
+    }
+  }
+  if (!el.masteryUnitList) return;
+  el.masteryUnitList.textContent = '';
+  const frag = document.createDocumentFragment();
+  for (const u of m.units) {
+    const li = document.createElement('li');
+    const btn = makeEl('button', 'mastery-card');
+    btn.type = 'button';
+    btn.dataset.unit = u.name;
+    btn.dataset.state = u.stateKey;
+
+    const head = makeEl('span', 'm-card-head');
+    const titleWrap = makeEl('span', 'm-unit-title-wrap');
+    if (u.stateKey === 'mastered') {
+      titleWrap.appendChild(useSvg('i-seal', 'icon-svg m-unit-seal'));
+    }
+    titleWrap.appendChild(makeEl('span', 'm-unit-name', u.name));
+    const stateTag = makeEl('span', 'm-state-tag', u.stateLabel);
+    head.append(titleWrap, stateTag);
+
+    const track = makeEl('span', 'm-unit-track');
+    track.setAttribute('aria-hidden', 'true');
+    const fill = makeEl('span', 'm-unit-fill');
+    fill.style.width = `${u.pct}%`;
+    track.appendChild(fill);
+
+    const foot = makeEl('span', 'm-card-foot');
+    const stat = makeEl('span', 'm-card-stat');
+    stat.append(
+      document.createTextNode('覚えた '),
+      makeEl('strong', '', String(u.mastered)),
+      document.createTextNode(` / ${u.total} 問（${u.pct}%）`)
+    );
+    foot.appendChild(stat);
+    if (u.stateKey === 'almost') {
+      foot.appendChild(makeEl('span', 'm-card-nudge', `あと ${u.rem} 問で単元制覇`));
+    }
+    foot.appendChild(makeEl('span', 'm-card-cta', u.stateKey === 'mastered' ? '演習で復習する' : 'この単元を解く'));
+
+    btn.append(head, track, foot);
+    on(btn, 'click', (e) => {
+      selUnits.clear();
+      selUnits.add(u.name);
+      selMode = 'unit';
+      modeBtns.forEach((b) => setRadio(b, b.dataset.mode === 'unit'));
+      if (el.unitTray) el.unitTray.hidden = false;
+      const pool = getPool('unit');
+      if (pool.length > 0) startDrill(pool, u.name, isKb(e), 'unit');
+    });
+    li.appendChild(btn);
+    frag.appendChild(li);
+  }
+  el.masteryUnitList.appendChild(frag);
+}
+
+// DAILY MISSIONS PROGRESS & CLAIMING
+function recordDailyMissionEvent(delta) {
+  ensureDailyMissions(state, profilesMeta.activeId);
+  const st = state.dailyMissions.stats;
+  if (delta.answered) st.answered = (st.answered || 0) + delta.answered;
+  if (delta.said) st.said = (st.said || 0) + delta.said;
+  if (delta.combo !== undefined) st.maxCombo = Math.max(st.maxCombo || 0, delta.combo);
+  if (delta.sessions) st.sessions = (st.sessions || 0) + delta.sessions;
+  if (delta.weakAnswered) st.weakAnswered = (st.weakAnswered || 0) + delta.weakAnswered;
+  if (delta.taPlayed) st.taPlayed = (st.taPlayed || 0) + delta.taPlayed;
+  let newlyCompleted = false;
+  for (const item of state.dailyMissions.items) {
+    const wasDone = item.progress >= item.target;
+    const rawProg = st[item.type] || 0;
+    item.progress = Math.min(item.target, rawProg);
+    if (!wasDone && item.progress >= item.target && !item.claimed) {
+      newlyCompleted = true;
+    }
+  }
+  if (newlyCompleted) {
+    playSfx('missionDone');
+    pushToast({
+      key: 'daily-mission-complete',
+      tone: 'gold',
+      icon: 'i-check',
+      title: '本日の課題を達成',
+      desc: 'ホームで報酬コインを受け取れます',
+      duration: 3200
+    });
+  }
+}
+
+function renderDailyMissions() {
+  ensureDailyMissions(state, profilesMeta.activeId);
+  const items = state.dailyMissions.items;
+  let claimedCnt = 0;
+  for (const it of items) {
+    if (it.claimed) claimedCnt += 1;
+  }
+  if (el.homeMissionClaimed) el.homeMissionClaimed.textContent = String(claimedCnt);
+  if (el.homeMissionHeading) {
+    el.homeMissionHeading.textContent = claimedCnt >= 3
+      ? '本日の課題をすべて受け取りました'
+      : '今日取り組む3つの課題';
+  }
+  const rows = el.homeMissionList ? Array.from(el.homeMissionList.querySelectorAll('.mission-row')) : [];
+  for (let i = 0; i < 3; i += 1) {
+    const item = items[i];
+    if (!item) continue;
+    const prog = Math.min(item.progress, item.target);
+    const pct = item.target > 0 ? Math.min(100, Math.round((prog / item.target) * 100)) : 0;
+    const rowState = item.claimed ? 'claimed' : (prog >= item.target ? 'claimable' : 'progress');
+    const titleNode = el[`missionTitle${i}`];
+    const rewardNode = el[`missionReward${i}`];
+    const barWrapNode = el[`missionBarWrap${i}`];
+    const fillNode = el[`missionFill${i}`];
+    const fracNode = el[`missionFrac${i}`];
+    const btnNode = el[`missionClaimBtn${i}`];
+    const rowNode = titleNode?.closest('.mission-row') || rows[i];
+    if (rowNode) rowNode.dataset.state = rowState;
+    if (titleNode) titleNode.textContent = item.title;
+    if (rewardNode) {
+      const numEl = rewardNode.querySelector('.num');
+      if (numEl) numEl.textContent = String(item.reward);
+      else rewardNode.textContent = `+${item.reward}`;
+    }
+    if (barWrapNode) {
+      barWrapNode.setAttribute('aria-valuemax', String(item.target));
+      barWrapNode.setAttribute('aria-valuenow', String(prog));
+    }
+    if (fillNode) fillNode.style.width = `${pct}%`;
+    if (fracNode) fracNode.textContent = `${prog} / ${item.target}`;
+    if (btnNode) {
+      btnNode.classList.add('btn');
+      btnNode.classList.toggle('btn-primary', rowState === 'claimable');
+      btnNode.classList.toggle('is-claimed', rowState === 'claimed');
+      btnNode.disabled = rowState !== 'claimable';
+      btnNode.textContent = rowState === 'claimed' ? '報酬を受取済' : '報酬を受け取る';
+    }
+  }
+}
+
+function claimDailyMission(idx) {
+  ensureDailyMissions(state, profilesMeta.activeId);
+  const item = state.dailyMissions.items[idx];
+  if (!item || item.claimed || item.progress < item.target) return;
+  item.claimed = true;
+  state.coins = Math.min(999999999, state.coins + item.reward);
+  saveState();
+  playSfx('missionClaim');
+  triggerVibrate([14, 40, 22]);
+  const coinAnchor = el.homeCoinWrap || el.homeCoins?.closest('.coin-ledger') || el.homeCoins?.parentElement;
+  spawnFloatDelta(coinAnchor, `+${item.reward}`, true);
+  if (coinAnchor) replayAnim(coinAnchor, 'tick-bump', false);
+  spawnSparkles(el[`missionClaimBtn${idx}`] || el.homeMissionSection, 16, 'study', 4.5);
+  refreshHome(true);
+  pushToast({
+    key: `mission-claim-${idx}`,
+    tone: 'gold',
+    icon: 'i-coin',
+    title: `+${item.reward} コイン獲得`,
+    badge: '課題報酬',
+    desc: item.title,
+    duration: 2600
+  });
+}
+
+[0, 1, 2].forEach((idx) => {
+  on(el[`missionClaimBtn${idx}`], 'click', () => claimDailyMission(idx));
+});
+
+// STUDY HISTORY DIALOG (7-Day Bar Chart + 5-Week Calendar)
+function getActivityCountForDate(dateKey) {
+  const fromMap = state.dailyActivity[dateKey] || 0;
+  const fromDaily = state.daily.date === dateKey ? (state.daily.count || 0) : 0;
+  return Math.max(fromMap, fromDaily);
+}
+
+function renderHistoryModal() {
+  if (ensureDailyFresh(state, profilesMeta.activeId)) saveState();
+  const now = new Date();
+  const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayKey = getLocalDateKey(todayDate);
+  const goal = state.dailyGoal || 20;
+  const streakInfo = getActiveStreakInfo(state.streak);
+  if (el.histCurrentStreak) el.histCurrentStreak.textContent = String(streakInfo.displayDays);
+
+  // 7-day chart (today - 6 .. today)
+  const days7 = [];
+  let sum7 = 0;
+  for (let off = -6; off <= 0; off += 1) {
+    const dt = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + off);
+    const key = getLocalDateKey(dt);
+    const count = getActivityCountForDate(key);
+    sum7 += count;
+    days7.push({ dt, key, count, isToday: off === 0 });
+  }
+  if (el.histWeekSum) el.histWeekSum.textContent = `合計 ${sum7} 問`;
+  if (el.histWeekChart) {
+    const maxVal = Math.max(goal, ...days7.map((d) => d.count), 10);
+    el.histWeekChart.textContent = '';
+    const wFrag = document.createDocumentFragment();
+    for (const d of days7) {
+      const pct = Math.round((d.count / maxVal) * 100);
+      const isGoalMet = d.count >= goal;
+      const cls = ['w-col', d.isToday ? 'is-today' : '', isGoalMet ? 'is-goal-met' : ''].filter(Boolean).join(' ');
+      const col = makeEl('div', cls);
+      col.setAttribute('role', 'listitem');
+      const dayLabel = JP_DAYS[d.dt.getDay()];
+      const m = d.dt.getMonth() + 1;
+      const dayNum = d.dt.getDate();
+      col.setAttribute('aria-label', `${m}月${dayNum}日（${dayLabel}${d.isToday ? '・今日' : ''}）：${d.count}問回答${isGoalMet ? '、目標達成' : ''}`);
+      const valSpan = makeEl('span', 'w-val num', String(d.count));
+      const track = makeEl('div', 'w-track');
+      track.setAttribute('aria-hidden', 'true');
+      const fill = makeEl('div', 'w-fill');
+      fill.style.height = `${pct}%`;
+      track.appendChild(fill);
+      const daySpan = makeEl('span', 'w-day', dayLabel);
+      col.append(valSpan, track, daySpan);
+      wFrag.appendChild(col);
+    }
+    el.histWeekChart.appendChild(wFrag);
+  }
+
+  // 5-week calendar (35 cells: Monday..Sunday x 5 rows, row 5 = current week)
+  const dow = todayDate.getDay();
+  const daysSinceMonday = (dow + 6) % 7;
+  const calStart = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - daysSinceMonday - 28);
+  let activeDays35 = 0;
+  let total35 = 0;
+  if (el.histCalendarGrid) {
+    el.histCalendarGrid.textContent = '';
+    const cFrag = document.createDocumentFragment();
+    for (let i = 0; i < 35; i += 1) {
+      const cellDt = new Date(calStart.getFullYear(), calStart.getMonth(), calStart.getDate() + i);
+      const cellKey = getLocalDateKey(cellDt);
+      const cellM = cellDt.getMonth() + 1;
+      const cellD = cellDt.getDate();
+      if (cellKey > todayKey) {
+        const cell = makeEl('div', 'cal-cell is-future');
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('aria-label', `${cellM}月${cellD}日`);
+        cell.appendChild(makeEl('span', 'cal-date', String(cellD)));
+        cFrag.appendChild(cell);
+      } else {
+        const cnt = getActivityCountForDate(cellKey);
+        if (cnt >= 1) activeDays35 += 1;
+        total35 += cnt;
+        const lv = cnt === 0 ? '0' : cnt <= 9 ? '1' : cnt <= 19 ? '2' : cnt <= 39 ? '3' : '4';
+        const cell = makeEl('div', 'cal-cell' + (cellKey === todayKey ? ' is-today' : ''));
+        cell.setAttribute('role', 'gridcell');
+        cell.dataset.lv = lv;
+        cell.setAttribute('aria-label', `${cellM}月${cellD}日：${cnt}問`);
+        cell.appendChild(makeEl('span', 'cal-date', String(cellD)));
+        cFrag.appendChild(cell);
+      }
+    }
+    el.histCalendarGrid.appendChild(cFrag);
+  }
+  if (el.histActiveDays) el.histActiveDays.textContent = String(activeDays35);
+  if (el.histRecentTotal) el.histRecentTotal.textContent = String(total35);
+  if (el.histRangeLabel) {
+    const startM = calStart.getMonth() + 1;
+    const startD = calStart.getDate();
+    const todayM = todayDate.getMonth() + 1;
+    const todayD = todayDate.getDate();
+    el.histRangeLabel.textContent = `表示期間：${startM}月${startD}日〜${todayM}月${todayD}日`;
+  }
+}
+
+function openHistoryModal(triggerEl) {
+  if (!el.historyDialog) return;
+  renderHistoryModal();
+  openDialog(el.historyDialog, triggerEl || el.openHistoryBtn, el.historyCloseBtn || el.historyCloseTopBtn);
+}
+on(el.openHistoryBtn, 'click', () => openHistoryModal(el.openHistoryBtn));
+on(el.historyCloseBtn, 'click', () => closeDialog(el.historyDialog));
+on(el.historyCloseTopBtn, 'click', () => closeDialog(el.historyDialog));
+
 // VIEW NAVIGATION
-const DEPTH = { home: 0, drill: 1, gacha: 1 };
-let curView = 'home';
+const DEPTH = { home: 0, mastery: 1, drill: 1, gacha: 1 };
+
+function stopTimeAttackTimer() {
+  if (taRaf) {
+    cancelAnimationFrame(taRaf);
+    taRaf = 0;
+  }
+}
 
 function switchView(target, focusEl) {
   const prev = curView;
   if (prev === 'gacha' && target !== 'gacha') cleanupGacha(true);
   if (prev === 'drill' && target !== 'drill') {
     clearIntro(false);
-    document.body.classList.remove('drill-playing');
+    stopTimeAttackTimer();
+    document.body.classList.remove('drill-playing', 'is-time-attack');
+    if (el.drillTimerBar) el.drillTimerBar.hidden = true;
+    if (el.timeAttackReadyPane) el.timeAttackReadyPane.hidden = true;
   }
   curView = target;
   const isGacha = target === 'gacha';
   document.body.classList.toggle('gacha-mode', isGacha);
   if (el.metaThemeLight) el.metaThemeLight.setAttribute('content', isGacha ? '#0b0d10' : '#f6f4ee');
-  const animCls = DEPTH[target] >= DEPTH[prev] && target !== 'home' ? 'in-fwd' : 'in-back';
-  for (const [k, node] of Object.entries({ home: el.viewHome, drill: el.viewDrill, gacha: el.viewGacha })) {
+  const animCls = (DEPTH[target] ?? 1) >= (DEPTH[prev] ?? 0) && target !== 'home' ? 'in-fwd' : 'in-back';
+  const viewNodes = { home: el.viewHome, mastery: el.viewMastery, drill: el.viewDrill, gacha: el.viewGacha };
+  for (const [k, node] of Object.entries(viewNodes)) {
+    if (!node) continue;
     node.classList.remove('in-fwd', 'in-back');
     node.hidden = k !== target;
     if (k === target && prev !== target) replayAnim(node, animCls, target === 'drill' && state.quick);
@@ -2470,10 +3900,17 @@ function switchView(target, focusEl) {
   scrollTo(0, 0);
   if (target === 'home') {
     refreshHome();
-    if (!el.panelCatalog.hidden) renderCatalog();
-  } else if (target === 'gacha') refreshGachaUI();
+    if (el.panelCatalog && !el.panelCatalog.hidden) renderCatalog();
+  } else if (target === 'mastery') {
+    renderMasteryView();
+  } else if (target === 'gacha') {
+    refreshGachaUI();
+  }
   if (focusEl) focusSafe(focusEl);
 }
+
+on(el.openMasteryBtn, 'click', () => switchView('mastery', el.masteryViewTitle));
+on(el.masteryBackHomeBtn, 'click', () => switchView('home', el.openMasteryBtn));
 
 // HOME, PROFILE SWITCHING, GOAL RING & CATALOG
 let selMode = 'all';
@@ -2484,8 +3921,10 @@ let catRaf = 0;
 
 function renderHomeProfileBar() {
   const active = getActiveProfileEntry();
-  el.homeActiveProfLabel.textContent = active.name;
-  el.drillProfTag.textContent = active.name;
+  if (el.homeActiveProfLabel) el.homeActiveProfLabel.textContent = active.name;
+  if (el.drillProfTag) el.drillProfTag.textContent = active.name;
+  if (el.masteryProfTag) el.masteryProfTag.textContent = active.name;
+  if (!el.homeProfChips) return;
   el.homeProfChips.textContent = '';
   const chips = [];
   const frag = document.createDocumentFragment();
@@ -2520,11 +3959,12 @@ function switchActiveProfile(targetId, notifyToast) {
   lastPulled = '';
   syncMuteUI();
   syncPaceUI();
+  syncVibeUI();
   renderHomeProfileBar();
   refreshHome();
   renderRoster();
-  if (!el.panelCatalog.hidden) renderCatalog();
-  if (el.profileDialog.open) renderProfileModal();
+  if (el.panelCatalog && !el.panelCatalog.hidden) renderCatalog();
+  if (el.profileDialog && el.profileDialog.open) renderProfileModal();
   if (notifyToast) {
     pushToast({ key: 'profile-switch', tone: 'default', icon: 'i-user', title: `記録を「${entry.name}」に切替`, desc: summarizeProfile(entry.id), duration: 2400 });
   } else {
@@ -2534,6 +3974,7 @@ function switchActiveProfile(targetId, notifyToast) {
 }
 
 function buildUnitChips() {
+  if (!el.unitChipsContainer) return;
   el.unitChipsContainer.textContent = '';
   const frag = document.createDocumentFragment();
   for (const u of UNITS) {
@@ -2556,11 +3997,12 @@ function buildUnitChips() {
 function setMode(mode) {
   selMode = mode;
   modeBtns.forEach((b) => setRadio(b, b.dataset.mode === mode));
-  el.unitTray.hidden = mode !== 'unit';
+  if (el.unitTray) el.unitTray.hidden = mode !== 'unit';
   refreshHome();
 }
 
 function getPool(mode) {
+  if (mode === 'review') return getDueReviewList().slice(0, REVIEW_SESSION_LIMIT);
   const out = [];
   for (const q of QUESTIONS) {
     const r = state.per[q.idx];
@@ -2585,9 +4027,11 @@ function syncPaceUI() {
     setSwitch(el.goalQuickToggleBtn, q);
     if (el.goalQuickState) el.goalQuickState.textContent = q ? 'オン' : 'オフ';
   }
-  el.paceDescText.textContent = q
-    ? 'オン（クイック）：開始演出や切替モーションを省き、即座に出題します'
-    : 'オフ（通常）：開始時に短いスロット演出を入れて出題します';
+  if (el.paceDescText) {
+    el.paceDescText.textContent = q
+      ? 'オン（クイック）：開始演出や切替モーションを省き、即座に出題します'
+      : 'オフ（通常）：開始時に短いスロット演出を入れて出題します';
+  }
 }
 
 function toggleQuickMode() {
@@ -2600,7 +4044,7 @@ on(el.paceQuickSwitch, 'click', toggleQuickMode);
 on(el.goalQuickToggleBtn, 'click', toggleQuickMode);
 
 function refreshHome(animRewards) {
-  if (ensureDailyFresh(state)) saveState();
+  if (ensureDailyFresh(state, profilesMeta.activeId)) saveState();
   setCounterValue(el.homeCoins, state.coins, Boolean(animRewards));
   setCounterValue(el.drillCoins, state.coins, false);
   if (!gachaPlaying) setCounterValue(el.gachaCoins, state.coins, false);
@@ -2610,37 +4054,72 @@ function refreshHome(animRewards) {
   const goalRatio = Math.min(1, doneCnt / goal);
   const goalPct = Math.min(100, Math.round((doneCnt / goal) * 100));
   const goalDone = doneCnt >= goal;
-  el.homeTodayCount.textContent = doneCnt;
-  el.homeDailyGoal.textContent = goal;
-  el.dailyGoalPct.textContent = `${goalPct}%`;
-  el.dailyGoalArc.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - goalRatio));
-  el.homeGoalCell.classList.toggle('is-done', goalDone);
-  el.dailyGoalStamp.hidden = !goalDone;
-  // Level, XP, Streak & Badges
+  if (el.homeTodayCount) el.homeTodayCount.textContent = doneCnt;
+  if (el.homeDailyGoal) el.homeDailyGoal.textContent = goal;
+  if (el.dailyGoalPct) el.dailyGoalPct.textContent = `${goalPct}%`;
+  if (el.dailyGoalArc) el.dailyGoalArc.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - goalRatio));
+  if (el.homeGoalCell) el.homeGoalCell.classList.toggle('is-done', goalDone);
+  if (el.dailyGoalStamp) el.dailyGoalStamp.hidden = !goalDone;
+  // Level, Title, XP, Streak & Badges
   const lvInfo = getLevelInfo(state.xp);
-  el.homeLevel.textContent = lvInfo.level;
+  if (el.homeLevel) el.homeLevel.textContent = lvInfo.level;
+  if (el.homeTitleBadge) el.homeTitleBadge.textContent = getTitleForLevel(lvInfo.level);
   setCounterValue(el.homeXp, lvInfo.xp, Boolean(animRewards));
-  el.homeXpRem.textContent = `${lvInfo.rem} XP`;
-  el.homeXpBar.style.width = `${lvInfo.pct}%`;
-  el.homeXpBarWrap.setAttribute('aria-valuenow', lvInfo.pct);
+  if (el.homeXpRem) el.homeXpRem.textContent = `${lvInfo.rem} XP`;
+  if (el.homeXpBar) el.homeXpBar.style.width = `${lvInfo.pct}%`;
+  if (el.homeXpBarWrap) el.homeXpBarWrap.setAttribute('aria-valuenow', lvInfo.pct);
   const streakInfo = getActiveStreakInfo(state.streak);
-  el.homeStreakDays.textContent = streakInfo.displayDays;
-  el.homeStreakPill.classList.toggle('is-lit', streakInfo.studiedToday);
+  if (el.homeStreakDays) el.homeStreakDays.textContent = streakInfo.displayDays;
+  if (el.homeStreakPill) el.homeStreakPill.classList.toggle('is-lit', streakInfo.studiedToday);
   const unlockedCount = Object.keys(state.badges).filter((k) => VALID_BADGES.has(k)).length;
-  el.homeBadgeUnlocked.textContent = unlockedCount;
-  el.homeBadgeTotal.textContent = BADGE_DEFS.length;
+  if (el.homeBadgeUnlocked) el.homeBadgeUnlocked.textContent = unlockedCount;
+  if (el.homeBadgeTotal) el.homeBadgeTotal.textContent = BADGE_DEFS.length;
   const pulls = Math.floor(state.coins / GACHA_COST);
-  el.homeSummonReadyPill.hidden = pulls <= 0;
-  if (pulls > 0) el.homeSummonReadyPill.textContent = `${pulls}回召喚可`;
-  el.homeOwnedCount.textContent = state.owned.length;
-  el.homeRosterTotal.textContent = ALL_CHARS.length;
+  if (el.homeSummonReadyPill) {
+    el.homeSummonReadyPill.hidden = pulls <= 0;
+    if (pulls > 0) el.homeSummonReadyPill.textContent = `${pulls}回召喚可`;
+  }
+  if (el.homeOwnedCount) el.homeOwnedCount.textContent = state.owned.length;
+  if (el.homeRosterTotal) el.homeRosterTotal.textContent = ALL_CHARS.length;
+  // Today's Review (Forgetting Curve)
+  const dueList = getDueReviewList();
+  const dueCount = dueList.length;
+  if (el.homeReviewRow) el.homeReviewRow.classList.toggle('has-due', dueCount > 0);
+  if (el.homeReviewCount) el.homeReviewCount.textContent = String(dueCount);
+  if (el.homeReviewSub) {
+    if (dueCount > 0) el.homeReviewSub.textContent = '復習時期が到来した問題があります';
+    else if (hasAnyStudyHistory()) el.homeReviewSub.textContent = '本日の復習はすべて完了しました';
+    else el.homeReviewSub.textContent = '過去の回答履歴から復習時期が来た問題を集めます';
+  }
+  if (el.startReviewBtn) el.startReviewBtn.disabled = dueCount === 0;
+  // Daily Missions
+  renderDailyMissions();
+  // Unit Mastery Summary on Home
+  const masteryStats = getUnitMasteryStats();
+  if (el.homeMasteredUnits) el.homeMasteredUnits.textContent = String(masteryStats.clearedUnits);
+  if (el.homeTotalUnits) el.homeTotalUnits.textContent = String(masteryStats.totalUnits);
+  if (el.homeMasteryNudge) {
+    if (masteryStats.almostTarget) {
+      el.homeMasteryNudge.hidden = false;
+      el.homeMasteryNudge.textContent = `あと${masteryStats.almostTarget.rem}問で「${masteryStats.almostTarget.name}」制覇`;
+    } else {
+      el.homeMasteryNudge.hidden = true;
+    }
+  }
+  // Time Attack Best on Home
+  if (el.homeTaBestScore) el.homeTaBestScore.textContent = String(state.timeAttackBest.score || 0);
+  if (el.openTimeAttackBtn) el.openTimeAttackBtn.disabled = QUESTIONS.length === 0;
+
   renderHomeProfileBar();
   syncPaceUI();
   syncMuteUI();
-  el.unitChipsContainer.querySelectorAll('.unit-chip').forEach((ch) => setPressed(ch, selUnits.has(ch.dataset.unit)));
-  el.unitTrayStat.textContent = `単元を選択（${selUnits.size} / ${UNITS.length} 単元）`;
-  el.unitSelectAllBtn.disabled = !UNITS.length || selUnits.size === UNITS.length;
-  el.unitClearBtn.disabled = !selUnits.size;
+  syncVibeUI();
+  if (el.unitChipsContainer) {
+    el.unitChipsContainer.querySelectorAll('.unit-chip').forEach((ch) => setPressed(ch, selUnits.has(ch.dataset.unit)));
+  }
+  if (el.unitTrayStat) el.unitTrayStat.textContent = `単元を選択（${selUnits.size} / ${UNITS.length} 単元）`;
+  if (el.unitSelectAllBtn) el.unitSelectAllBtn.disabled = !UNITS.length || selUnits.size === UNITS.length;
+  if (el.unitClearBtn) el.unitClearBtn.disabled = !selUnits.size;
   const total = QUESTIONS.length;
   const cnt = [0, 0, 0, 0];
   let uCnt = 0;
@@ -2652,28 +4131,32 @@ function refreshHome(animRewards) {
     if ((r?.miss || 0) > 0) mCnt += 1;
   }
   const pct = total ? Math.round((cnt[3] / total) * 100) : 0;
-  el.homeMasteredCount.textContent = cnt[3];
-  el.homeTotalCount.textContent = total;
-  el.homeProgressPct.textContent = pct;
-  el.homeProgressFill.style.width = total ? `${(cnt[3] / total) * 100}%` : '0%';
-  el.homeProgressFuzzy.style.width = total ? `${(cnt[1] / total) * 100}%` : '0%';
-  el.homeProgressUnlearned.style.width = total ? `${(cnt[2] / total) * 100}%` : '0%';
-  el.homeProgressBarWrap.setAttribute('aria-valuenow', pct);
-  el.statCls3.textContent = cnt[3];
-  el.statCls1.textContent = cnt[1];
-  el.statCls2.textContent = cnt[2];
-  el.statCls0.textContent = cnt[0];
-  el.countModeAll.textContent = `${total}問`;
-  el.countModeUnit.textContent = `${uCnt}問`;
-  el.countModeMissed.textContent = `${mCnt}問`;
-  el.countModeCls1.textContent = `${cnt[1]}問`;
-  el.countModeCls2.textContent = `${cnt[2]}問`;
+  if (el.homeMasteredCount) el.homeMasteredCount.textContent = cnt[3];
+  if (el.homeTotalCount) el.homeTotalCount.textContent = total;
+  if (el.homeProgressPct) el.homeProgressPct.textContent = pct;
+  if (el.homeProgressFill) el.homeProgressFill.style.width = total ? `${(cnt[3] / total) * 100}%` : '0%';
+  if (el.homeProgressFuzzy) el.homeProgressFuzzy.style.width = total ? `${(cnt[1] / total) * 100}%` : '0%';
+  if (el.homeProgressUnlearned) el.homeProgressUnlearned.style.width = total ? `${(cnt[2] / total) * 100}%` : '0%';
+  if (el.homeProgressBarWrap) el.homeProgressBarWrap.setAttribute('aria-valuenow', pct);
+  if (el.statCls3) el.statCls3.textContent = cnt[3];
+  if (el.statCls1) el.statCls1.textContent = cnt[1];
+  if (el.statCls2) el.statCls2.textContent = cnt[2];
+  if (el.statCls0) el.statCls0.textContent = cnt[0];
+  if (el.countModeAll) el.countModeAll.textContent = `${total}問`;
+  if (el.countModeUnit) el.countModeUnit.textContent = `${uCnt}問`;
+  if (el.countModeMissed) el.countModeMissed.textContent = `${mCnt}問`;
+  if (el.countModeCls1) el.countModeCls1.textContent = `${cnt[1]}問`;
+  if (el.countModeCls2) el.countModeCls2.textContent = `${cnt[2]}問`;
   const active = { all: total, unit: uCnt, missed: mCnt, cls1: cnt[1], cls2: cnt[2] }[selMode] || 0;
-  el.startDrillBtn.disabled = !active;
-  el.startEmptyHint.hidden = active > 0;
-  el.startDrillBtn.textContent = active ? `ドリルを開始する（${active}問）` : 'ドリルを開始する';
-  if (!total) el.startEmptyHint.textContent = '問題データ（assets/questions.js）が見つかりません。';
-  else if (!active) el.startEmptyHint.textContent = selMode === 'unit' ? '単元チップを1つ以上選択してください。' : '選択した条件に該当する問題がまだありません。';
+  if (el.startDrillBtn) {
+    el.startDrillBtn.disabled = !active;
+    el.startDrillBtn.textContent = active ? `ドリルを開始する（${active}問）` : 'ドリルを開始する';
+  }
+  if (el.startEmptyHint) {
+    el.startEmptyHint.hidden = active > 0;
+    if (!total) el.startEmptyHint.textContent = '問題データ（assets/questions.js）が見つかりません。';
+    else if (!active) el.startEmptyHint.textContent = selMode === 'unit' ? '単元チップを1つ以上選択してください。' : '選択した条件に該当する問題がまだありません。';
+  }
 }
 
 function setHomeTab(tab) {
@@ -2693,7 +4176,9 @@ function setHomeTab(tab) {
 
 on(el.tabSetupBtn, 'click', () => setHomeTab('setup'));
 on(el.tabCatalogBtn, 'click', () => setHomeTab('catalog'));
-bindRovingKeys([el.tabSetupBtn, el.tabCatalogBtn], (b) => setHomeTab(b === el.tabSetupBtn ? 'setup' : 'catalog'));
+if (el.tabSetupBtn && el.tabCatalogBtn) {
+  bindRovingKeys([el.tabSetupBtn, el.tabCatalogBtn], (b) => setHomeTab(b === el.tabSetupBtn ? 'setup' : 'catalog'));
+}
 
 modeBtns.forEach((b) => on(b, 'click', () => setMode(b.dataset.mode)));
 bindRovingKeys(modeBtns, (b) => setMode(b.dataset.mode));
@@ -2735,11 +4220,12 @@ on(el.openBadgesBtn, 'click', () => openBadgeEncyclopedia(el.openBadgesBtn));
 on(el.badgeCloseBtn, 'click', () => closeDialog(el.badgeDialog));
 on(el.badgeCloseTopBtn, 'click', () => closeDialog(el.badgeDialog));
 
-// GOAL, PACE & AUDIO SETTINGS DIALOG
+// GOAL, PACE, AUDIO & VIBRATION SETTINGS DIALOG
 function syncGoalDialogUI() {
   goalOptBtns.forEach((b) => setRadio(b, Number(b.dataset.goal) === state.dailyGoal));
   syncMuteUI();
   syncPaceUI();
+  syncVibeUI();
 }
 function setDailyGoalVal(val) {
   if (!GOAL_CHOICES.includes(val)) return;
@@ -2866,6 +4352,7 @@ function createNewProfile() {
   saveState();
   const id = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
   const fresh = makeEmptyProfileData();
+  ensureDailyFresh(fresh, id);
   saveProfileDataById(id, fresh);
   profilesMeta.list.push({ id, name, createdAt: new Date().toISOString() });
   profilesMeta.activeId = id;
@@ -2879,9 +4366,10 @@ function createNewProfile() {
   lastPulled = '';
   syncMuteUI();
   syncPaceUI();
+  syncVibeUI();
   refreshHome();
   renderRoster();
-  if (!el.panelCatalog.hidden) renderCatalog();
+  if (el.panelCatalog && !el.panelCatalog.hidden) renderCatalog();
   renderProfileModal();
   showProfFeedback(`新規プロフィール「${name}」を作成して切り替えました。`, false);
 }
@@ -2930,9 +4418,10 @@ on(el.deleteProfConfirmBtn, 'click', () => {
   closeDialog(el.deleteProfDialog, () => {
     syncMuteUI();
     syncPaceUI();
+    syncVibeUI();
     refreshHome();
     renderRoster();
-    if (!el.panelCatalog.hidden) renderCatalog();
+    if (el.panelCatalog && !el.panelCatalog.hidden) renderCatalog();
     renderProfileModal();
     showProfFeedback(`プロフィール「${removed.name}」を削除しました。`, false);
     focusSafe(el.profileCloseBtn);
@@ -2971,7 +4460,7 @@ function validateImportedPayload(text) {
   if (root.format !== EXPORT_FORMAT) {
     return { ok: false, error: 'このアプリの書き出しファイルではありません（format識別子が一致しません）。' };
   }
-  if (root.version !== SCHEMA_VERSION) {
+  if (root.version !== SCHEMA_VERSION && root.version !== 2) {
     return { ok: false, error: `対応していないデータバージョンです（version: ${String(root.version)}）。` };
   }
   const d = root.data;
@@ -3002,8 +4491,59 @@ function validateImportedPayload(text) {
   if (d.dailyGoal !== undefined && !GOAL_CHOICES.includes(Number(d.dailyGoal))) {
     return { ok: false, error: '今日の目標数（dailyGoal）の値が不正です（10 / 20 / 30 / 50 のいずれか）。' };
   }
+  if (d.questionMeta !== undefined) {
+    if (!d.questionMeta || typeof d.questionMeta !== 'object' || Array.isArray(d.questionMeta)) {
+      return { ok: false, error: '復習スケジュール（questionMeta）の形式が不正です。' };
+    }
+    for (const [k, v] of Object.entries(d.questionMeta)) {
+      const idx = Number(k);
+      if (!Number.isInteger(idx) || idx < 0 || !v || typeof v !== 'object' || Array.isArray(v)) {
+        return { ok: false, error: `復習スケジュール（questionMeta["${k}"]）の形式が不正です。` };
+      }
+      if (!Number.isFinite(v.streak) || v.streak < 0 || typeof v.dueDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.dueDate)) {
+        return { ok: false, error: `復習スケジュール（問${idx + 1}）の値が不正です。` };
+      }
+    }
+  }
+  if (d.sessionHistory !== undefined) {
+    if (!Array.isArray(d.sessionHistory)) {
+      return { ok: false, error: 'セッション履歴（sessionHistory）が配列形式ではありません。' };
+    }
+    for (const h of d.sessionHistory) {
+      if (!h || typeof h !== 'object' || Array.isArray(h) || !Number.isFinite(h.answered) || h.answered < 0 || !Number.isFinite(h.correct) || h.correct < 0 || h.correct > h.answered) {
+        return { ok: false, error: 'セッション履歴（sessionHistory）に不正な要素が含まれています。' };
+      }
+    }
+  }
+  if (d.dailyActivity !== undefined) {
+    if (!d.dailyActivity || typeof d.dailyActivity !== 'object' || Array.isArray(d.dailyActivity)) {
+      return { ok: false, error: '日次学習記録（dailyActivity）の形式が不正です。' };
+    }
+    for (const [dk, cnt] of Object.entries(d.dailyActivity)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dk) || !Number.isFinite(cnt) || cnt < 0) {
+        return { ok: false, error: `日次学習記録（${dk}）の値が不正です。` };
+      }
+    }
+  }
+  if (d.dailyMissions !== undefined && (!d.dailyMissions || typeof d.dailyMissions !== 'object' || Array.isArray(d.dailyMissions))) {
+    return { ok: false, error: 'デイリーミッション（dailyMissions）の形式が不正です。' };
+  }
+  if (d.timeAttackBest !== undefined) {
+    if (!d.timeAttackBest || typeof d.timeAttackBest !== 'object' || Array.isArray(d.timeAttackBest)) {
+      return { ok: false, error: 'タイムアタック記録（timeAttackBest）の形式が不正です。' };
+    }
+    if (!Number.isFinite(d.timeAttackBest.score) || d.timeAttackBest.score < 0 || !Number.isFinite(d.timeAttackBest.accuracy) || d.timeAttackBest.accuracy < 0 || d.timeAttackBest.accuracy > 100) {
+      return { ok: false, error: 'タイムアタック記録（timeAttackBest）の数値が範囲外です。' };
+    }
+  }
+  if (d.vibrateEnabled !== undefined && typeof d.vibrateEnabled !== 'boolean') {
+    return { ok: false, error: '振動設定（vibrateEnabled）の値が不正です。' };
+  }
+  if (d.collectionMilestones !== undefined && !Array.isArray(d.collectionMilestones)) {
+    return { ok: false, error: '図鑑節目記録（collectionMilestones）の形式が不正です。' };
+  }
   const normalized = sanitizeProfileData(d);
-  ensureDailyFresh(normalized);
+  ensureDailyFresh(normalized, profilesMeta.activeId);
   syncSilentBadges(normalized);
   return { ok: true, data: normalized };
 }
@@ -3037,9 +4577,10 @@ on(el.importProfFileInput, 'change', () => {
     lastPulled = '';
     syncMuteUI();
     syncPaceUI();
+    syncVibeUI();
     refreshHome();
     renderRoster();
-    if (!el.panelCatalog.hidden) renderCatalog();
+    if (el.panelCatalog && !el.panelCatalog.hidden) renderCatalog();
     renderProfileModal();
     const active = getActiveProfileEntry();
     showProfFeedback(`「${active.name}」へ記録を正常に読み込み、画面へ反映しました。`, false);
@@ -3049,6 +4590,7 @@ on(el.importProfFileInput, 'change', () => {
 
 // CATALOG RENDERING
 function renderCatalog() {
+  if (!el.catalogListContainer) return;
   const raw = el.catalogSearchInput.value.trim();
   const qStr = norm(raw);
   const clsF = el.catalogClsFilter.value;
@@ -3133,12 +4675,7 @@ on(el.catalogToggleAllAnsBtn, 'click', () => {
   announce(catShowAll ? '一覧の全解答を表示しました' : '一覧の全解答を隠しました');
 });
 
-// DRILL ENGINE & REWARD LOOP
-let session = null;
-let tIntro = null;
-let judgeLock = false;
-let drillKb = false;
-
+// DRILL ENGINE, WEIGHTED MISSED ORDER & 60s TIME ATTACK ENGINE
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i -= 1) {
@@ -3148,17 +4685,36 @@ function shuffle(arr) {
   return a;
 }
 
+function buildDrillQueue(pool, mode) {
+  if (mode === 'missed') {
+    // Shuffle ties first, then weight/order by highest miss count descending
+    const randomized = shuffle(pool);
+    return randomized.sort((a, b) => (state.per[b]?.miss || 0) - (state.per[a]?.miss || 0));
+  }
+  if (mode === 'review') {
+    return pool.slice();
+  }
+  return shuffle(pool);
+}
+
 const comboMult = (c) => (c >= 10 ? 5 : c >= 7 ? 3 : c >= 4 ? 2 : 1);
 const modeLabel = (m) => (
   m === 'unit'
     ? (selUnits.size === 1 ? Array.from(selUnits)[0] : `単元別（${selUnits.size}単元）`)
-    : ({ all: '全問シャッフル', missed: '言えなかっただけ復習', cls1: '分類：うろ覚え', cls2: '分類：まだ覚えていない' }[m] || 'ドリル演習')
+    : ({
+        all: '全問シャッフル',
+        missed: '言えなかっただけ復習',
+        cls1: '分類：うろ覚え',
+        cls2: '分類：まだ覚えていない',
+        review: '今日の復習',
+        timeAttack: '60秒タイムアタック'
+      }[m] || 'ドリル演習')
 );
 
 function clearIntro(restoreFocus) {
   const open = tIntro !== null;
   if (open) { clearTimeout(tIntro); tIntro = null; }
-  el.drillIntroOverlay.hidden = true;
+  if (el.drillIntroOverlay) el.drillIntroOverlay.hidden = true;
   if (open && restoreFocus && drillKb) focusSafe(el.revealAnswerBtn);
 }
 on(el.drillIntroOverlay, 'click', () => clearIntro(true));
@@ -3169,59 +4725,78 @@ function syncDrillTop(opts) {
   const m = comboMult(c);
   const lvInfo = getLevelInfo(state.xp);
   const missLen = session ? session.missed.length : 0;
-  el.drillLvBadge.textContent = `Lv.${lvInfo.level}`;
+  if (el.drillLvBadge) el.drillLvBadge.textContent = `Lv.${lvInfo.level}`;
   setCounterValue(el.drillXp, lvInfo.xp, Boolean(o.animXp));
   setCounterValue(el.drillCoins, state.coins, Boolean(o.animCoin));
-  el.drillPileCount.textContent = missLen;
-  el.drillPileBadge.classList.toggle('has-items', missLen > 0);
-  if (o.bumpPile) replayAnim(el.drillPileBadge, 'pile-bump', false);
-  el.drillComboText.textContent = `${c}連続`;
-  el.drillMultChip.textContent = `×${m}`;
-  el.drillStreakBar.dataset.tier = String(m);
+  if (el.drillPileCount) el.drillPileCount.textContent = missLen;
+  if (el.drillPileBadge) {
+    el.drillPileBadge.classList.toggle('has-items', missLen > 0);
+    if (o.bumpPile) replayAnim(el.drillPileBadge, 'pile-bump', false);
+  }
+  if (el.drillComboText) el.drillComboText.textContent = `${c}連続`;
+  if (el.drillMultChip) el.drillMultChip.textContent = `×${m}`;
+  if (el.drillStreakBar) el.drillStreakBar.dataset.tier = String(m);
   streakPipNodes.forEach((pip, i) => {
     const active = c > i;
     pip.classList.toggle('is-on', active);
     pip.classList.toggle('tier-gold', active && c >= 7);
   });
-  if (c >= 10) {
-    el.drillStreakNote.textContent = '最大倍率 ×5 継続中';
-    el.drillStreakNote.classList.add('is-hot');
-  } else if (c >= 7) {
-    el.drillStreakNote.textContent = `あと${10 - c}問で×5`;
-    el.drillStreakNote.classList.add('is-hot');
-  } else if (c >= 4) {
-    el.drillStreakNote.textContent = `あと${7 - c}問で×3`;
-    el.drillStreakNote.classList.remove('is-hot');
-  } else {
-    el.drillStreakNote.textContent = `あと${4 - c}問で×2`;
-    el.drillStreakNote.classList.remove('is-hot');
+  if (el.drillStreakNote) {
+    if (c >= 10) {
+      el.drillStreakNote.textContent = '最大倍率 ×5 継続中';
+      el.drillStreakNote.classList.add('is-hot');
+    } else if (c >= 7) {
+      el.drillStreakNote.textContent = `あと${10 - c}問で×5`;
+      el.drillStreakNote.classList.add('is-hot');
+    } else if (c >= 4) {
+      el.drillStreakNote.textContent = `あと${7 - c}問で×3`;
+      el.drillStreakNote.classList.remove('is-hot');
+    } else {
+      el.drillStreakNote.textContent = `あと${4 - c}問で×2`;
+      el.drillStreakNote.classList.remove('is-hot');
+    }
   }
   if (o.milestone) replayAnim(el.drillStreakBar, 'milestone-burst', false);
 }
 
 function syncCardClassificationUI(clsVal) {
-  el.drillClsCurrent.dataset.cls = String(clsVal);
-  el.drillClsCurrent.textContent = `現在：${CLS_LABELS[clsVal] || '未分類'}`;
+  if (el.drillClsCurrent) {
+    el.drillClsCurrent.dataset.cls = String(clsVal);
+    el.drillClsCurrent.textContent = `現在：${CLS_LABELS[clsVal] || '未分類'}`;
+  }
   clsBtns.forEach((b) => setRadio(b, Number(b.dataset.clsVal) === clsVal));
 }
 
 function renderCurrentQuestion(advancing) {
-  if (!session || session.pos >= session.queue.length) return;
+  if (!session) return;
+  if (session.mode === 'timeAttack' && session.pos >= session.queue.length) {
+    session.queue = shuffle(session.basePool);
+    session.pos = 0;
+  }
+  if (session.pos >= session.queue.length) return;
   const qIdx = session.queue[session.pos];
   const q = QUESTIONS[qIdx];
   const rec = getRec(qIdx);
   const total = session.queue.length;
   session.revealed = false;
   judgeLock = false;
-  el.drillStudyCard.classList.remove('is-revealed', 'pop-said', 'settle-missed');
-  if (advancing) replayAnim(el.drillStudyCard, 'is-advancing', state.quick);
-  el.drillProgressBar.style.width = `${((session.pos + 1) / total) * 100}%`;
+  el.drillStudyCard.classList.remove('is-revealed', 'settle-missed', ...POP_SAID_CLASSES);
+  if (advancing) replayAnim(el.drillStudyCard, 'is-advancing', state.quick || session.mode === 'timeAttack');
+  if (session.mode === 'timeAttack') {
+    const remRatio = Math.max(0, Math.min(1, (session.taRemMs || 0) / TIME_ATTACK_MS));
+    el.drillProgressBar.style.width = `${remRatio * 100}%`;
+    el.drillCounter.textContent = `${(session.answeredCount || 0) + 1} 問目`;
+  } else {
+    el.drillProgressBar.style.width = `${((session.pos + 1) / total) * 100}%`;
+    el.drillCounter.textContent = `${session.pos + 1} / ${total}`;
+  }
   el.drillUnitName.textContent = q.unit;
-  el.drillCounter.textContent = `${session.pos + 1} / ${total}`;
   if (rec.miss > 0) {
     el.drillMissBadge.hidden = false;
     el.drillMissBadge.textContent = `過去ミス ×${rec.miss}`;
-  } else { el.drillMissBadge.hidden = true; }
+  } else {
+    el.drillMissBadge.hidden = true;
+  }
   el.drillQuestionText.textContent = q.q;
   el.drillAnswerText.textContent = q.a;
   el.cardScrollBody.scrollTop = 0;
@@ -3237,12 +4812,34 @@ function renderCurrentQuestion(advancing) {
   syncCardClassificationUI(rec.cls ?? 0);
 }
 
-function startDrill(pool, label, kb) {
+function startDrill(pool, label, kb, mode = 'all') {
   if (!pool || !pool.length) return;
-  session = { basePool: pool.slice(), label, queue: shuffle(pool), pos: 0, revealed: false, combo: 0, maxCombo: 0, correct: 0, earned: 0, earnedXp: 0, missed: [], unlockedBadges: [] };
+  stopTimeAttackTimer();
+  session = {
+    mode,
+    basePool: pool.slice(),
+    label,
+    queue: buildDrillQueue(pool, mode),
+    pos: 0,
+    answeredCount: 0,
+    revealed: false,
+    combo: 0,
+    maxCombo: 0,
+    correct: 0,
+    missCount: 0,
+    earned: 0,
+    earnedXp: 0,
+    missed: [],
+    unlockedBadges: [],
+    deferredReviewMissed: new Set(),
+    saidSeq: 0
+  };
   judgeLock = false;
   drillKb = Boolean(kb);
+  document.body.classList.remove('is-time-attack');
   document.body.classList.add('drill-playing');
+  if (el.timeAttackReadyPane) el.timeAttackReadyPane.hidden = true;
+  if (el.drillTimerBar) el.drillTimerBar.hidden = true;
   el.drillActivePane.hidden = false;
   el.drillResultPane.hidden = true;
   el.drillProfTag.textContent = getActiveProfileEntry().name;
@@ -3259,8 +4856,242 @@ function startDrill(pool, label, kb) {
   } else if (drillKb) focusSafe(el.revealAnswerBtn);
 }
 
+// TIME ATTACK READY, ACTIVE TIMER & RESULT DIALOG
+function openTimeAttackReady(kb) {
+  if (!QUESTIONS.length) return;
+  stopTimeAttackTimer();
+  clearIntro(false);
+  session = null;
+  judgeLock = false;
+  drillKb = Boolean(kb);
+  document.body.classList.remove('drill-playing', 'is-time-attack');
+  if (el.drillActivePane) el.drillActivePane.hidden = true;
+  if (el.drillResultPane) el.drillResultPane.hidden = true;
+  if (el.drillIntroOverlay) el.drillIntroOverlay.hidden = true;
+  if (el.drillTimerBar) el.drillTimerBar.hidden = true;
+  if (el.timeAttackReadyPane) el.timeAttackReadyPane.hidden = false;
+  if (el.taReadyTotalQ) el.taReadyTotalQ.textContent = String(QUESTIONS.length);
+  if (el.taReadyBestScore) el.taReadyBestScore.textContent = String(state.timeAttackBest.score || 0);
+  if (el.startTimeAttackBtn) el.startTimeAttackBtn.disabled = QUESTIONS.length === 0;
+  if (el.drillProfTag) el.drillProfTag.textContent = getActiveProfileEntry().name;
+  syncDrillTop({});
+  if (curView !== 'drill') switchView('drill', el.taReadyTitle);
+  else focusSafe(el.taReadyTitle);
+}
+
+function syncTimeAttackBarUI(remMs) {
+  if (!el.drillTimerBar) return;
+  const clamped = Math.max(0, Math.min(TIME_ATTACK_MS, remMs));
+  const urgency = clamped > 15000 ? 'normal' : (clamped > 5000 ? 'warn' : 'critical');
+  if (el.drillTimerBar.dataset.urgency !== urgency) el.drillTimerBar.dataset.urgency = urgency;
+  if (el.taTimeRemaining) el.taTimeRemaining.textContent = (clamped / 1000).toFixed(1);
+  const pct = (clamped / TIME_ATTACK_MS) * 100;
+  if (el.taTimeFill) el.taTimeFill.style.width = `${pct}%`;
+  if (el.drillProgressBar) el.drillProgressBar.style.width = `${pct}%`;
+  if (el.taLiveScore && session) el.taLiveScore.textContent = String(session.correct);
+}
+
+function stepTimeAttackTimer(now) {
+  if (!session || session.mode !== 'timeAttack' || session.taFinished) {
+    taRaf = 0;
+    return;
+  }
+  if (session.taPaused) {
+    session.taLastTs = now;
+    taRaf = requestAnimationFrame(stepTimeAttackTimer);
+    return;
+  }
+  const dt = Math.max(0, now - session.taLastTs);
+  session.taLastTs = now;
+  session.taRemMs = Math.max(0, session.taRemMs - dt);
+  const remMs = session.taRemMs;
+  syncTimeAttackBarUI(remMs);
+  if (!session.taAnnounced30 && remMs <= 30000 && remMs > 10000) {
+    session.taAnnounced30 = true;
+    announce('残り30秒');
+  }
+  if (!session.taAnnounced10 && remMs <= 10000 && remMs > 0) {
+    session.taAnnounced10 = true;
+    announce('残り10秒');
+  }
+  const ceilSec = Math.ceil(remMs / 1000);
+  if (remMs > 0 && ceilSec <= 5 && ceilSec < session.taLastTickSec) {
+    session.taLastTickSec = ceilSec;
+    playSfx('taTick', ceilSec);
+  }
+  if (remMs <= 0) {
+    taRaf = 0;
+    finishTimeAttack();
+    return;
+  }
+  taRaf = requestAnimationFrame(stepTimeAttackTimer);
+}
+
+function startTimeAttack(kb) {
+  if (!QUESTIONS.length) return;
+  stopTimeAttackTimer();
+  clearIntro(false);
+  const allIndices = QUESTIONS.map((q) => q.idx);
+  const startLv = getLevelInfo(state.xp).level;
+  session = {
+    mode: 'timeAttack',
+    basePool: allIndices,
+    label: '60秒タイムアタック',
+    queue: shuffle(allIndices),
+    pos: 0,
+    answeredCount: 0,
+    revealed: false,
+    combo: 0,
+    maxCombo: 0,
+    correct: 0,
+    missCount: 0,
+    earned: 0,
+    earnedXp: 0,
+    missed: [],
+    unlockedBadges: [],
+    deferredReviewMissed: new Set(),
+    saidSeq: 0,
+    startLv,
+    taRemMs: TIME_ATTACK_MS,
+    taLastTs: performance.now(),
+    taPaused: false,
+    taFinished: false,
+    taAnnounced30: false,
+    taAnnounced10: false,
+    taLastTickSec: 6
+  };
+  judgeLock = false;
+  drillKb = Boolean(kb);
+  if (el.timeAttackReadyPane) el.timeAttackReadyPane.hidden = true;
+  if (el.drillResultPane) el.drillResultPane.hidden = true;
+  if (el.drillIntroOverlay) el.drillIntroOverlay.hidden = true;
+  if (el.drillActivePane) el.drillActivePane.hidden = false;
+  if (el.drillTimerBar) el.drillTimerBar.hidden = false;
+  document.body.classList.add('drill-playing', 'is-time-attack');
+  if (curView !== 'drill') switchView('drill', null);
+  playSfx('taStart');
+  syncTimeAttackBarUI(TIME_ATTACK_MS);
+  syncDrillTop({});
+  renderCurrentQuestion(false);
+  taRaf = requestAnimationFrame(stepTimeAttackTimer);
+  if (drillKb) focusSafe(el.revealAnswerBtn);
+}
+
+function finishTimeAttack() {
+  if (!session || session.mode !== 'timeAttack' || session.taFinished) return;
+  session.taFinished = true;
+  judgeLock = true;
+  stopTimeAttackTimer();
+  syncTimeAttackBarUI(0);
+  if (el.abortDialog && el.abortDialog.open) {
+    el.abortDialog.classList.remove('is-closing');
+    el.abortDialog.close();
+  }
+  const score = session.correct;
+  const ans = session.answeredCount;
+  const miss = session.missCount;
+  const acc = ans > 0 ? Math.round((score / ans) * 100) : 0;
+  const earnedCoins = session.earned;
+  const earnedXp = session.earnedXp;
+  const maxCombo = session.maxCombo;
+  const startLv = session.startLv || getLevelInfo(state.xp).level;
+  const endLv = getLevelInfo(state.xp).level;
+  const wasKb = drillKb;
+  const today = getLocalDateKey();
+
+  recordDailyMissionEvent({ taPlayed: 1 });
+
+  const prevBest = state.timeAttackBest.score || 0;
+  const isNewBest = score > prevBest && score > 0;
+  if (isNewBest) {
+    state.timeAttackBest = {
+      score,
+      accuracy: acc,
+      answered: ans,
+      updatedAt: today
+    };
+  }
+  if (ans > 0) {
+    state.sessionHistory.push({
+      date: today,
+      timestamp: Date.now(),
+      mode: 'timeAttack',
+      answered: ans,
+      correct: score,
+      accuracy: acc
+    });
+    if (state.sessionHistory.length > MAX_SESSION_HISTORY) {
+      state.sessionHistory = state.sessionHistory.slice(-MAX_SESSION_HISTORY);
+    }
+  }
+  saveState();
+
+  pendingTaLevelUp = endLv > startLv ? { from: startLv, to: endLv, kb: wasKb } : null;
+  session = null;
+  document.body.classList.remove('drill-playing', 'is-time-attack');
+  if (el.drillTimerBar) el.drillTimerBar.hidden = true;
+  if (el.timeAttackReadyPane) el.timeAttackReadyPane.hidden = true;
+  switchView('home', null);
+
+  const bestScore = state.timeAttackBest.score || 0;
+  if (el.taResultTitle) el.taResultTitle.textContent = '60秒間の計測が終了しました';
+  if (el.taResultScore) el.taResultScore.textContent = String(score);
+  if (el.taNewBestBadge) el.taNewBestBadge.hidden = !isNewBest;
+  if (el.taResultBest) el.taResultBest.textContent = `${bestScore} 問`;
+  if (el.taResultBestSub) {
+    el.taResultBestSub.textContent = isNewBest
+      ? `前回ベスト +${score - prevBest} 問`
+      : 'これまでの最高記録';
+  }
+  if (el.taResultAccuracy) el.taResultAccuracy.textContent = `${acc}%`;
+  if (el.taResultAnswered) el.taResultAnswered.textContent = `回答 ${ans} 問（言えなかった ${miss}）`;
+  if (el.taResultCoins) el.taResultCoins.textContent = `+${earnedCoins}`;
+  if (el.taResultCoinsSub) el.taResultCoinsSub.textContent = `所持 ${state.coins} コイン`;
+  if (el.taResultXp) el.taResultXp.textContent = `+${earnedXp}`;
+  if (el.taResultXpSub) el.taResultXpSub.textContent = `最大コンボ ${maxCombo}連続`;
+
+  if (el.timeAttackResultDialog) {
+    openDialog(el.timeAttackResultDialog, el.openTimeAttackBtn, el.taRetryBtn || el.taResultHomeBtn);
+  }
+  if (isNewBest) {
+    playSfx('newBest');
+    triggerVibrate([14, 40, 22]);
+    spawnSparkles(null, 26, 'study', 5.4);
+    pushToast({
+      key: 'ta-new-best',
+      tone: 'gold',
+      icon: 'i-streak',
+      title: '自己ベスト更新',
+      desc: `60秒タイムアタックで ${score} 問を達成`,
+      duration: 3600
+    });
+  } else {
+    playSfx('taFinish');
+  }
+  flushDeferredToasts();
+  announce(`60秒間の計測が終了しました。スコア${score}問。`);
+}
+
+on(el.openTimeAttackBtn, 'click', (e) => openTimeAttackReady(isKb(e)));
+on(el.taReadyBackBtn, 'click', () => switchView('home', el.openTimeAttackBtn));
+on(el.startTimeAttackBtn, 'click', (e) => startTimeAttack(isKb(e)));
+on(el.taResultCloseTopBtn, 'click', closeTaResultToHome);
+on(el.taResultHomeBtn, 'click', closeTaResultToHome);
+on(el.taRetryBtn, 'click', (e) => {
+  const kb = isKb(e);
+  closeDialog(el.timeAttackResultDialog, () => {
+    if (pendingTaLevelUp) {
+      const lv = pendingTaLevelUp;
+      pendingTaLevelUp = null;
+      triggerLevelUpModal(lv.from, lv.to, el.openTimeAttackBtn);
+    } else {
+      openTimeAttackReady(kb);
+    }
+  });
+});
+
 function revealAnswer(fromKb) {
-  if (!session || session.revealed || tIntro !== null) return;
+  if (!session || session.revealed || tIntro !== null || session.taFinished) return;
   session.revealed = true;
   el.drillStudyCard.classList.add('is-revealed');
   el.revealAnswerBtn.hidden = true;
@@ -3273,23 +5104,49 @@ function revealAnswer(fromKb) {
 
 on(el.startDrillBtn, 'click', (e) => {
   const pool = getPool(selMode);
-  if (pool.length > 0) startDrill(pool, modeLabel(selMode), isKb(e));
+  if (pool.length > 0) startDrill(pool, modeLabel(selMode), isKb(e), selMode);
 });
-on(el.revealAnswerBtn, 'click', (e) => revealAnswer(isKb(e)));
+on(el.startReviewBtn, 'click', (e) => {
+  const due = getDueReviewList();
+  if (due.length > 0) {
+    startDrill(due.slice(0, REVIEW_SESSION_LIMIT), '今日の復習', isKb(e), 'review');
+  }
+});
+on(el.revealAnswerBtn, 'click', (e) => {
+  playSfx('reveal');
+  revealAnswer(isKb(e));
+});
 on(el.questionTapArea, 'click', () => {
-  if (session && !session.revealed) {
-    playSfx('tap');
+  if (session && !session.revealed && !session.taFinished) {
+    playSfx('reveal');
     revealAnswer(false);
   }
 });
 
 function pickCurrentCls(val) {
-  if (!session || session.pos >= session.queue.length) return;
+  if (!session || session.mode === 'timeAttack' || session.pos >= session.queue.length) return;
   const qIdx = session.queue[session.pos];
+  const q = QUESTIONS[qIdx];
+  const unitIndices = q ? UNIT_MAP.get(q.unit) : null;
+  const wasUnitMastered = Boolean(unitIndices && unitIndices.length > 0 && unitIndices.every((i) => (state.per[i]?.cls ?? 0) === 3));
   const rec = getRec(qIdx);
   rec.cls = val;
   saveState();
   syncCardClassificationUI(val);
+  const isNowUnitMastered = Boolean(unitIndices && unitIndices.length > 0 && unitIndices.every((i) => (state.per[i]?.cls ?? 0) === 3));
+  if (!wasUnitMastered && isNowUnitMastered && q) {
+    playSfx('unitMaster');
+    triggerVibrate([14, 40, 22]);
+    spawnSparkles(el.drillStudyCard, 18, 'study', 4.6);
+    pushToast({
+      key: `unit-master:${q.unit}`,
+      tone: 'gold',
+      icon: 'i-seal',
+      title: '単元制覇を達成',
+      desc: `「${q.unit}」の銘板が収蔵されました`,
+      duration: 3600
+    });
+  }
   evaluateBadges(false);
 }
 clsBtns.forEach((b) => on(b, 'click', () => pickCurrentCls(Number(b.dataset.clsVal))));
@@ -3308,13 +5165,60 @@ function updateStudyStreakOnAnswer(today) {
 }
 
 function finishDrill(leveledFrom, leveledTo) {
-  document.body.classList.remove('drill-playing');
+  document.body.classList.remove('drill-playing', 'is-time-attack');
+  if (el.drillTimerBar) el.drillTimerBar.hidden = true;
   el.drillActivePane.hidden = true;
   el.drillResultPane.hidden = false;
   const total = session.queue.length;
   const missedCnt = session.missed.length;
   const acc = total ? Math.round((session.correct / total) * 100) : 0;
   const lvInfo = getLevelInfo(state.xp);
+
+  // Compare accuracy against previous non-timeAttack session BEFORE pushing current session
+  let prevSession = null;
+  for (let i = state.sessionHistory.length - 1; i >= 0; i -= 1) {
+    const h = state.sessionHistory[i];
+    if (h && h.mode !== 'timeAttack' && h.answered > 0) {
+      prevSession = h;
+      break;
+    }
+  }
+  if (el.resAccuracyDelta) {
+    if (prevSession && total > 0 && session.mode !== 'timeAttack') {
+      const diff = acc - prevSession.accuracy;
+      el.resAccuracyDelta.hidden = false;
+      if (diff > 0) {
+        el.resAccuracyDelta.dataset.trend = 'up';
+        el.resAccuracyDelta.textContent = `前回比 ▲ +${diff}%`;
+      } else if (diff < 0) {
+        el.resAccuracyDelta.dataset.trend = 'down';
+        el.resAccuracyDelta.textContent = `前回比 ▼ ${diff}%`;
+      } else {
+        el.resAccuracyDelta.dataset.trend = 'flat';
+        el.resAccuracyDelta.textContent = '前回比 ±0%';
+      }
+    } else {
+      el.resAccuracyDelta.hidden = true;
+    }
+  }
+
+  flushDeferredReviewMisses();
+  if (total > 0) {
+    state.sessionHistory.push({
+      date: getLocalDateKey(),
+      timestamp: Date.now(),
+      mode: session.mode || 'all',
+      answered: total,
+      correct: session.correct,
+      accuracy: acc
+    });
+    if (state.sessionHistory.length > MAX_SESSION_HISTORY) {
+      state.sessionHistory = state.sessionHistory.slice(-MAX_SESSION_HISTORY);
+    }
+    recordDailyMissionEvent({ sessions: 1 });
+    saveState();
+  }
+
   el.resModeKicker.textContent = `SESSION COMPLETE ・ ${session.label}`;
   el.resTitle.textContent = missedCnt === 0 && total > 0
     ? '全問クリア・見事な定着です'
@@ -3368,22 +5272,35 @@ function finishDrill(leveledFrom, leveledTo) {
   }
   scrollTo(0, 0);
   const primaryTarget = missedCnt > 0 ? el.resRetryMissedBtn : el.resRetryAllBtn;
-  if (leveledTo > leveledFrom) triggerLevelUpModal(leveledFrom, leveledTo, drillKb ? primaryTarget : null); else if (drillKb) focusSafe(primaryTarget);
+  if (leveledTo > leveledFrom) triggerLevelUpModal(leveledFrom, leveledTo, drillKb ? primaryTarget : null);
+  else {
+    flushDeferredToasts();
+    if (drillKb) focusSafe(primaryTarget);
+  }
 }
 
 function handleJudge(said, fromKb) {
-  if (!session || !session.revealed || judgeLock) return;
+  if (!session || !session.revealed || judgeLock || session.taFinished) return;
   judgeLock = true;
   if (fromKb) drillKb = true;
+  const isTA = session.mode === 'timeAttack';
   const qIdx = session.queue[session.pos];
   const rec = getRec(qIdx);
+  const prevCls = rec.cls ?? 0;
+  const prevMiss = rec.miss || 0;
+  const wasWeak = prevCls === 1 || prevCls === 2 || (prevMiss > 0 && prevCls !== 3);
   const oldLv = getLevelInfo(state.xp).level;
   const today = getLocalDateKey();
-  ensureDailyFresh(state);
+
+  ensureDailyFresh(state, profilesMeta.activeId);
   const prevDaily = state.daily.count || 0;
   state.daily.count = prevDaily + 1;
+  state.dailyActivity[today] = Math.max((state.dailyActivity[today] || 0) + 1, state.daily.count);
+  pruneDailyActivity(state.dailyActivity);
   updateStudyStreakOnAnswer(today);
   state.stats.totalAnswers = (state.stats.totalAnswers || 0) + 1;
+  session.answeredCount = (session.answeredCount || 0) + 1;
+
   let hitMilestone = false;
   let coinGain = 0;
   let xpGain = 0;
@@ -3401,26 +5318,71 @@ function handleJudge(said, fromKb) {
     session.earned += coinGain;
     session.earnedXp += xpGain;
     hitMilestone = session.combo === 4 || session.combo === 7 || session.combo === 10;
+
+    // 3-pattern celebration rotation (.pop-said-1 / -2 / -3 + custom canvas burst)
+    const variant = (session.saidSeq || 0) % 3;
+    session.saidSeq = (session.saidSeq || 0) + 1;
+    el.drillStudyCard.classList.remove('settle-missed', ...POP_SAID_CLASSES);
+    if (!state.quick && !isReduced()) {
+      void el.drillStudyCard.offsetWidth;
+      el.drillStudyCard.classList.add(`pop-said-${variant + 1}`);
+    }
+    spawnSaidCelebration(el.drillStudyCard, variant);
+    triggerVibrate(12);
+
     if (hitMilestone) {
       playSfx('milestone', session.combo);
       spawnSparkles(el.drillStreakBar, session.combo >= 10 ? 22 : 14, 'study', 4.6);
-    } else { playSfx('said', session.combo); }
-    replayAnim(el.drillStudyCard, 'pop-said', state.quick);
+    } else {
+      playSfx('said', session.combo);
+    }
     spawnFloatDelta(el.drillCoinWrap, `+${coinGain}`, true);
     spawnFloatDelta(el.drillXpWrap, `+${xpGain} XP`, false);
     pushToast({ key: 'drill-coin-gain', tone: mult >= 3 ? 'gold' : 'default', icon: 'i-coin', accumulate: coinGain, badge: hitMilestone ? `${session.combo}連続 ×${mult}` : (mult > 1 ? `×${mult}` : ''), desc: hitMilestone ? `連続正解ボーナス倍率が ×${mult} に上昇` : '', duration: 2100 });
+
+    // Modest random surprise bonus at streak milestones (every 5 consecutive correct)
+    if (session.combo >= 5 && session.combo % 5 === 0 && Math.random() < 0.3) {
+      const luckyChoices = [5, 10, 15];
+      const luckyCoins = luckyChoices[Math.floor(Math.random() * luckyChoices.length)];
+      state.coins = Math.min(999999999, state.coins + luckyCoins);
+      session.earned += luckyCoins;
+      playSfx('bonus');
+      pushToast({
+        key: `streak-lucky-${session.combo}`,
+        tone: 'gold',
+        icon: 'i-coin',
+        title: `連続正解ボーナス +${luckyCoins} コイン`,
+        badge: `${session.combo}連続節目`,
+        desc: '快調なリズムへの特別報酬です',
+        duration: 2600
+      });
+    }
   } else {
     rec.miss = (rec.miss || 0) + 1;
     session.combo = 0;
+    session.missCount = (session.missCount || 0) + 1;
     if (!session.missed.includes(qIdx)) session.missed.push(qIdx);
     xpGain = 2;
     state.xp = Math.min(999999999, state.xp + xpGain);
     session.earnedXp += xpGain;
     playSfx('missed');
+    el.drillStudyCard.classList.remove(...POP_SAID_CLASSES);
     replayAnim(el.drillStudyCard, 'settle-missed', state.quick);
     spawnFloatDelta(el.drillXpWrap, '+2 XP', false);
-    pushToast({ key: 'drill-review-pile', tone: 'muted', icon: 'i-stack', title: `復習山へ積みました（計 ${session.missed.length} 問）`, desc: '周の終わりにまとめて解き直せます ・ +2 XP', duration: 2200 });
+    if (!isTA) {
+      pushToast({ key: 'drill-review-pile', tone: 'muted', icon: 'i-stack', title: `復習山へ積みました（計 ${session.missed.length} 問）`, desc: '周の終わりにまとめて解き直せます ・ +2 XP', duration: 2200 });
+    }
   }
+
+  updateQuestionMetaOnJudge(qIdx, said, today, session.mode === 'review');
+  recordDailyMissionEvent({
+    answered: 1,
+    said: said ? 1 : 0,
+    combo: session.combo,
+    weakAnswered: wasWeak ? 1 : 0
+  });
+  if (isTA && el.taLiveScore) el.taLiveScore.textContent = String(session.correct);
+
   // Daily goal completion check
   if (prevDaily < state.dailyGoal && state.daily.count >= state.dailyGoal && state.daily.celebratedDate !== today) {
     state.daily.celebratedDate = today;
@@ -3429,21 +5391,23 @@ function handleJudge(said, fromKb) {
   saveState();
   const postLvInfo = getLevelInfo(state.xp);
   const newLv = postLvInfo.level;
-  const leveledUp = newLv > oldLv;
-  // Level-up preview toast when within 20 XP of next level
-  if (!leveledUp && postLvInfo.rem > 0 && postLvInfo.rem <= 20) {
+  const leveledUp = !isTA && newLv > oldLv;
+  if (!leveledUp && !isTA && postLvInfo.rem > 0 && postLvInfo.rem <= 20) {
     pushToast({ key: 'xp-lv-preview', tone: 'gold', icon: 'b-lv5', title: `まもなく Lv.${newLv + 1} に到達`, badge: `あと ${postLvInfo.rem} XP`, duration: 2400 });
   }
   syncDrillTop({ animXp: true, animCoin: said, bumpPile: !said, milestone: hitMilestone });
   evaluateBadges(leveledUp);
   if (!leveledUp) flushDeferredToasts();
-  const stepDelay = state.quick || isReduced() ? 0 : 120;
+  const stepDelay = state.quick || isReduced() ? 0 : (isTA ? 75 : 120);
   setTimeout(() => {
-    if (!session) return;
+    if (!session || session.taFinished) return;
     session.pos += 1;
-    if (session.pos >= session.queue.length) finishDrill(oldLv, newLv); else {
+    if (!isTA && session.pos >= session.queue.length) {
+      finishDrill(oldLv, newLv);
+    } else {
       renderCurrentQuestion(true);
-      if (leveledUp) triggerLevelUpModal(oldLv, newLv, drillKb ? el.revealAnswerBtn : null); else if (drillKb) focusSafe(el.revealAnswerBtn);
+      if (leveledUp) triggerLevelUpModal(oldLv, newLv, drillKb ? el.revealAnswerBtn : null);
+      else if (drillKb) focusSafe(el.revealAnswerBtn);
     }
   }, stepDelay);
 }
@@ -3452,58 +5416,82 @@ on(el.judgeSaidBtn, 'click', (e) => handleJudge(true, isKb(e)));
 on(el.judgeMissedBtn, 'click', (e) => handleJudge(false, isKb(e)));
 
 on(el.drillAbortBtn, 'click', (e) => {
+  if (el.timeAttackReadyPane && !el.timeAttackReadyPane.hidden) {
+    switchView('home', isKb(e) ? el.openTimeAttackBtn : null);
+    return;
+  }
   if (!el.drillResultPane.hidden) {
     switchView('home', isKb(e) ? el.startDrillBtn : null);
     return;
   }
+  if (session && session.mode === 'timeAttack' && !session.taFinished) {
+    session.taPaused = true;
+  }
   openDialog(el.abortDialog, el.drillAbortBtn, el.abortCancelBtn);
 });
-on(el.abortCancelBtn, 'click', () => closeDialog(el.abortDialog));
+on(el.abortCancelBtn, 'click', () => {
+  closeDialog(el.abortDialog, () => {
+    resumeTimeAttackIfPaused();
+    focusSafe(el.drillAbortBtn);
+  });
+});
 on(el.abortConfirmBtn, 'click', (e) => {
   const kb = isKb(e);
-  closeDialog(el.abortDialog, () => switchView('home', kb ? el.startDrillBtn : null));
+  const wasTA = Boolean(session && session.mode === 'timeAttack');
+  stopTimeAttackTimer();
+  session = null;
+  document.body.classList.remove('drill-playing', 'is-time-attack');
+  if (el.drillTimerBar) el.drillTimerBar.hidden = true;
+  if (el.timeAttackReadyPane) el.timeAttackReadyPane.hidden = true;
+  closeDialog(el.abortDialog, () => switchView('home', kb ? (wasTA ? el.openTimeAttackBtn : el.startDrillBtn) : null));
 });
 
-on(el.resRetryMissedBtn, 'click', (e) => { if (session && session.missed.length > 0) startDrill(session.missed.slice(), '復習山（ミスのみ）', isKb(e)); });
-on(el.resRetryAllBtn, 'click', (e) => { if (session && session.basePool.length > 0) startDrill(session.basePool.slice(), session.label, isKb(e)); });
+on(el.resRetryMissedBtn, 'click', (e) => {
+  if (session && session.missed.length > 0) {
+    startDrill(session.missed.slice(), '復習山（ミスのみ）', isKb(e), 'missed');
+  }
+});
+on(el.resRetryAllBtn, 'click', (e) => {
+  if (session && session.basePool.length > 0) {
+    startDrill(session.basePool.slice(), session.label, isKb(e), session.mode || 'all');
+  }
+});
 on(el.resBackHomeBtn, 'click', (e) => switchView('home', isKb(e) ? el.startDrillBtn : null));
 
-// Keyboard shortcuts during active Drill
+// Keyboard shortcuts during active Drill & Time Attack
 on(document, 'keydown', (e) => {
   if (curView !== 'drill' || anyDialogOpen()) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (el.timeAttackReadyPane && !el.timeAttackReadyPane.hidden) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      switchView('home', el.openTimeAttackBtn);
+    }
+    return;
+  }
   if (tIntro !== null && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
     drillKb = true;
     clearIntro(true);
     return;
   }
-  if (el.drillActivePane.hidden || !session) return;
+  if (el.drillActivePane.hidden || !session || session.taFinished) return;
   if (e.key === 'Escape') {
     e.preventDefault();
+    if (session.mode === 'timeAttack') session.taPaused = true;
     openDialog(el.abortDialog, el.drillAbortBtn, el.abortCancelBtn);
     return;
   }
   if (!session.revealed && e.key === ' ' && document.activeElement !== el.revealAnswerBtn && !document.activeElement?.closest('button')) {
     e.preventDefault();
     drillKb = true;
+    playSfx('reveal');
     revealAnswer(true);
   }
 });
 
 // GACHA ENGINE & STRICT VIDEO PLAYBACK CONTRACT
-let gachaPlaying = false;
-let gachaLock = false;
-let pendingPull = null;
-let videoProgressConfirmed = false;
-let tTapFallback = null;
-let tWatchdog = null;
-let tLockTimer = null;
-let ritasyFallbackStep = 0;
-const sessionNew = new Set();
-let lastPulled = '';
-
 function clearGachaTimers() {
   if (tTapFallback) { clearTimeout(tTapFallback); tTapFallback = null; }
   if (tWatchdog) { clearTimeout(tWatchdog); tWatchdog = null; }
@@ -3609,11 +5597,26 @@ function revealGachaResult(kbFocus) {
   el.gachaResBalance.textContent = `所持コイン：${state.coins}`;
   el.gachaResultOverlay.hidden = false;
   replayAnim(el.gachaResultOverlay, 'is-revealing', false);
-  setCounterValue(el.gachaCoins, state.coins, res.isDup);
+  setCounterValue(el.gachaCoins, state.coins, res.isDup || Boolean(res.collectionBonus));
   setCounterValue(el.homeCoins, state.coins, false);
   if (!res.isDup) {
     playSfx('gachaNew', res.rarity);
     if (res.rarity === 'UR' || res.rarity === 'SR') spawnSparkles(el.gachaStage, res.rarity === 'UR' ? 34 : 18, 'gacha', 5.6);
+    if (res.collectionBonus) {
+      const m = res.collectionBonus;
+      playSfx('bonus');
+      triggerVibrate([14, 40, 22]);
+      spawnSparkles(el.gachaStage, 20, 'gacha', 5.0);
+      pushToast({
+        key: `collection-milestone-${m.count}`,
+        tone: 'gold',
+        icon: 'i-coin',
+        title: `図鑑収集ボーナス +${m.reward} コイン`,
+        badge: `${m.count}名到達`,
+        desc: m.count >= ALL_CHARS.length ? '全キャラクターの収集をコンプリートしました' : `なかまを ${m.count} 名集めた記念報酬です`,
+        duration: 3600
+      });
+    }
   } else {
     playSfx('gachaReveal', res.rarity);
     pushToast({ key: 'gacha-dup-refund', tone: 'gold', icon: 'i-coin', accumulate: DUP_REFUND, badge: '重複変換', duration: 2400 });
@@ -3668,15 +5671,25 @@ function triggerSummon(e) {
   state.stats.gachaPulls = (state.stats.gachaPulls || 0) + 1;
   const picked = rollCharacter();
   const isDup = state.owned.includes(picked.name);
-  if (isDup) state.coins = Math.min(999999999, state.coins + DUP_REFUND); else {
+  let collectionBonus = null;
+  if (isDup) {
+    state.coins = Math.min(999999999, state.coins + DUP_REFUND);
+  } else {
     state.owned.push(picked.name);
     sessionNew.add(picked.name);
+    for (const m of COLLECTION_MILESTONES) {
+      if (state.owned.length >= m.count && !state.collectionMilestones.includes(m.count)) {
+        state.collectionMilestones.push(m.count);
+        state.coins = Math.min(999999999, state.coins + m.reward);
+        collectionBonus = m;
+      }
+    }
   }
   lastPulled = picked.name;
   saveState();
-  pendingPull = { ...picked, isDup, kb };
+  pendingPull = { ...picked, isDup, kb, collectionBonus };
   playSfx('summon');
-  // Display post-cost balance prior to reveal so duplicate refund isn't spoiled early
+  // Display post-cost balance prior to reveal so duplicate refund / milestone bonus isn't spoiled early
   setCounterValue(el.gachaCoins, coinsAfterCost, false);
   setCounterValue(el.homeCoins, state.coins, false);
   // Reduced motion: never play video; present result cleanly
@@ -3794,9 +5807,11 @@ on(mqReduce, 'change', () => {
 });
 
 // INITIALIZE
+ensureDailyFresh(state, profilesMeta.activeId);
 syncSilentBadges(state);
 saveState();
 buildUnitChips();
+syncVibeUI();
 refreshHome(false);
 renderRoster();
 })();
