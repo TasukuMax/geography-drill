@@ -895,6 +895,14 @@ body.is-quick .d-bar { transition-duration: 90ms; }
 .g-short-msg { font: 400 13px/1.6 var(--f-body); color: var(--wrong-wash); }
 .btn-short-home { margin-left: auto; padding: 0 var(--s3); white-space: nowrap; }
 .g-sub-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--vault-rule); font: 400 13px/1.5 var(--f-body); color: var(--platinum-dim); }
+.g-multi-row { display: grid; grid-template-columns: 1fr; gap: var(--s2); margin-top: var(--s2); }
+@media (min-width: 360px) { .g-multi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.g-multi-slot { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.g-multi-btn { flex-direction: column; gap: 2px; width: 100%; min-height: 52px; padding: var(--s2) var(--s3); white-space: normal; text-align: center; }
+.g-multi-lbl { font: 600 15px/1.3 var(--f-body); letter-spacing: .04em; color: var(--platinum); }
+.g-multi-cost { font: 400 12px/1.3 var(--f-body); letter-spacing: .02em; color: var(--platinum-dim); }
+.g-multi-short { padding: 0 var(--s1); font: 400 12px/1.4 var(--f-body); color: var(--platinum-dim); text-align: center; }
+.g-act-box.is-playing .g-multi-short { display: none; }
 
 /* 図鑑 */
 .r-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
@@ -1076,6 +1084,85 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
 .prob-table tfoot td { border-top: 1px solid var(--platinum-dim); color: var(--platinum); font: 600 13px/1.4 var(--f-body); }
 .prob-note { margin: 0 0 var(--s6); padding: var(--s3); border-left: 3px solid var(--vault-rule); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; background: var(--vault-raised); color: var(--platinum-dim); font: 400 13px/1.7 var(--f-body); text-wrap: pretty; }
 
+/* 連召喚の結果（収集室ダイアログ） */
+dialog.app-dialog.multi-pull-dialog { max-width: 920px; }
+@media (min-height: 521px) {
+  dialog.app-dialog.multi-pull-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+}
+.gacha-dialog .dlg-head { border-bottom-color: var(--vault-rule); }
+.mp-dlg-head { flex-shrink: 0; margin-bottom: var(--s3); }
+.mp-count-pill { border-color: var(--vault-rule); color: var(--platinum-dim); flex-shrink: 0; }
+dialog.multi-pull-dialog[data-best="R"] { outline-color: var(--p-r-soft); }
+dialog.multi-pull-dialog[data-best="R"] .mp-count-pill { border-color: var(--p-r-line); background: var(--p-r-bg); color: var(--p-r-fg); }
+dialog.multi-pull-dialog[data-best="SR"] { border-color: var(--p-sr-line); outline-color: var(--p-sr-soft); }
+dialog.multi-pull-dialog[data-best="SR"] .mp-count-pill { border-color: var(--p-sr-line); background: var(--p-sr-bg); color: var(--p-sr-fg); }
+dialog.multi-pull-dialog[data-best="UR"] { border-color: var(--brass); outline-color: var(--brass-edge); }
+dialog.multi-pull-dialog[data-best="UR"] .mp-dlg-head { border-bottom-color: var(--brass-edge); }
+dialog.multi-pull-dialog[data-best="UR"] .mp-count-pill { border-color: var(--brass); background: var(--p-ur-bg); color: var(--brass); }
+
+.mp-summary { flex-shrink: 0; margin-bottom: var(--s3); border-block: 1px solid var(--vault-rule); }
+.mp-rarity-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mp-r-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--s2); min-width: 0; }
+.mp-r-stat:first-child { padding-left: 0; }
+.mp-r-stat:last-child { padding-right: 0; }
+.mp-r-stat + .mp-r-stat { border-left: 1px solid var(--vault-rule); }
+@media (min-width: 440px) {
+  .mp-r-stat { flex-direction: row; align-items: baseline; justify-content: space-between; padding: var(--s2) var(--s3); }
+}
+.mp-r-key { display: inline-flex; align-items: center; gap: 4px; font: 600 12px/1.2 var(--f-num); letter-spacing: .08em; color: var(--r-fg); }
+.mp-r-val { font: 400 13px/1.2 var(--f-num); color: var(--platinum); white-space: nowrap; }
+.mp-r-val strong { font-size: 15px; font-weight: 600; }
+.mp-r-stat[data-zero="true"] :is(.mp-r-key, .mp-r-val) { color: var(--platinum-dim); opacity: .52; }
+.mp-r-stat[data-rarity="UR"]:not([data-zero="true"]) .mp-r-val strong { color: var(--brass); }
+
+.mp-ledger-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--vault-rule); }
+.mp-ledger-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 599px) {
+  .mp-ledger-cell { padding: var(--s2) 0; }
+  .mp-ledger-cell:nth-child(odd) { padding-right: var(--s3); }
+  .mp-ledger-cell:nth-child(even) { padding-left: var(--s3); border-left: 1px solid var(--vault-rule); }
+  .mp-ledger-cell:nth-child(n+3) { border-top: 1px solid var(--vault-rule); }
+}
+@media (min-width: 600px) {
+  .mp-ledger-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mp-ledger-cell { padding: var(--s2) var(--s3); }
+  .mp-ledger-cell:first-child { padding-left: 0; }
+  .mp-ledger-cell:last-child { padding-right: 0; }
+  .mp-ledger-cell + .mp-ledger-cell { border-left: 1px solid var(--vault-rule); }
+}
+.mp-ledger-lbl { font: 600 11px/1.4 var(--f-body); letter-spacing: .04em; color: var(--platinum-dim); }
+.mp-ledger-val { font: 400 12px/1.2 var(--f-body); color: var(--platinum-dim); white-space: nowrap; }
+.mp-ledger-val strong { font-size: 16px; font-weight: 600; color: var(--platinum); }
+.mp-ledger-val.has-new strong { color: var(--brass); }
+
+.mp-grid-scroll { flex: 1 1 auto; min-height: 0; margin-bottom: var(--s4); padding-right: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--vault-rule) transparent; }
+@media (max-height: 520px) { .mp-grid-scroll { overflow-y: visible; } }
+.mp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+@media (min-width: 600px) { .mp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .mp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.mp-cell { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s2) 10px; border: 1px solid var(--vault-rule); border-left: 3px solid var(--r-line); border-radius: var(--r-ctl); background: var(--vault-raised); }
+.mp-cell[data-rarity="SR"] { background: var(--p-sr-bg); }
+.mp-cell[data-rarity="UR"] { border-color: var(--p-ur-soft); border-left-color: var(--brass); background: var(--p-ur-bg); }
+dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-color: var(--brass); }
+.mp-cell[data-status="new"]:not([data-rarity="UR"]) { border-color: var(--platinum-dim); border-left-color: var(--r-line); }
+.mp-cell-top { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+.mp-idx { font-size: 11px; line-height: 1; color: var(--platinum-dim); }
+.mp-rar { display: inline-flex; align-items: center; gap: 3px; font: 600 12px/1 var(--f-num); letter-spacing: .08em; color: var(--r-fg); }
+.mp-tag { margin-left: auto; padding: 2px 5px; font-size: 11px; line-height: 1; letter-spacing: .06em; flex-shrink: 0; }
+.mp-dup { border: 1px solid var(--vault-rule); border-radius: var(--r-tag); color: var(--platinum-dim); font-weight: 600; font-family: var(--f-body); }
+.mp-name { font: 600 14px/1.35 var(--f-head); letter-spacing: .02em; color: var(--platinum); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mp-foot { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--vault-rule); }
+.mp-foot-short { text-align: left; }
+.mp-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-items: center; }
+.mp-actions-grid .btn-summon { grid-column: 1 / -1; min-height: 48px; padding: var(--s2) var(--s4); font-size: 15px; white-space: normal; text-align: center; }
+.mp-actions-grid .gacha-btn { width: 100%; min-height: 48px; padding: var(--s2) var(--s3); }
+@media (min-width: 600px) {
+  .mp-foot-short { text-align: right; }
+  .mp-actions-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .mp-actions-grid .btn-summon { grid-column: auto; }
+}
+
 /* ---------- 320px 幅 ---------- */
 @media (max-width: 359px) {
   dialog.app-dialog { padding: var(--s4); }
@@ -1092,6 +1179,11 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   .mastery-card { padding: var(--s3) var(--s4); }
   .ta-ready-pane { padding: var(--s4); }
   .week-chart { gap: 4px; }
+  .mp-grid { gap: 6px; }
+  .mp-cell { padding: 6px var(--s2); }
+  .mp-name { font-size: 13px; }
+  .mp-actions-grid .btn-summon { font-size: 14px; padding: var(--s2) var(--s3); letter-spacing: .02em; }
+  .mp-actions-grid .gacha-btn { font-size: 14px; padding: var(--s2); }
 }
 
 /* ---------- HOVER（色だけを変える。位置は動かさない） ---------- */
@@ -1131,6 +1223,11 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   .post-pane { animation: sheetUp var(--t-base) var(--ease) both; }
   /* 結果のお祝い：月桂樹の版画を中心から描き出す */
   .res-art-img { animation: laurelDraw 600ms var(--ease) both; }
+  /* 連召喚の結果カスケード（10連は約0.43秒、100連は約1.35秒で全件開示） */
+  .mp-grid[data-batch="10"] { --mp-step: 28ms; --mp-dur: 180ms; }
+  .mp-grid[data-batch="100"] { --mp-step: 12ms; --mp-dur: 160ms; }
+  .mp-grid.is-cascading .mp-cell { animation: resRise var(--mp-dur, 180ms) var(--ease) calc(var(--i, 0) * var(--mp-step, 20ms)) both; }
+  .mp-grid.is-cascading .mp-cell[data-rarity="UR"] { animation-name: resCrest; animation-timing-function: var(--ease-reward); }
 }
 @keyframes heroIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes sheetUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -1802,6 +1899,22 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
 
     <div id="gachaActionPanel" class="g-act-box">
       <button type="button" id="gachaSummonBtn" class="btn-summon tabular">召喚する（100コイン）</button>
+      <div id="gachaMultiRow" class="g-multi-row tabular" aria-label="連召喚">
+        <div class="g-multi-slot">
+          <button type="button" id="gachaSummon10Btn" class="gacha-btn g-multi-btn tabular" data-pull-count="10" aria-describedby="gachaShortage10">
+            <span class="g-multi-lbl">10連を引く</span>
+            <small class="g-multi-cost tabular"><span class="num">1,000</span>コイン</small>
+          </button>
+          <p id="gachaShortage10" class="g-multi-short tabular" hidden>あと 1,000 コイン不足</p>
+        </div>
+        <div class="g-multi-slot">
+          <button type="button" id="gachaSummon100Btn" class="gacha-btn g-multi-btn tabular" data-pull-count="100" aria-describedby="gachaShortage100">
+            <span class="g-multi-lbl">100連を引く</span>
+            <small class="g-multi-cost tabular"><span class="num">10,000</span>コイン</small>
+          </button>
+          <p id="gachaShortage100" class="g-multi-short tabular" hidden>あと 10,000 コイン不足</p>
+        </div>
+      </div>
       <p id="gachaPlayingStatus" class="g-playing" hidden>召喚演出を上映中（右上のスキップで結果へ進めます）</p>
       <div id="gachaShortageBox" class="g-short" hidden>
         <p id="gachaShortageMsg" class="g-short-msg tabular"></p>
@@ -2141,13 +2254,74 @@ dialog.app-dialog.is-closing::backdrop { animation: fadeIn var(--t-fast) var(--e
   <p class="prob-note tabular">
     ・1回の召喚につき 100コインを消費します。<br>
     ・既に所持しているキャラが出現した場合は「重複 → +20コイン」へ自動変換されます。<br>
-    ・各回の抽選は独立しており、上記の割合に厳密に従って判定されます。
+    ・各回の抽選は独立しており、上記の割合に厳密に従って判定されます。<br>
+    ・10連召喚は 1,000コイン、100連召喚は 10,000コインを消費します。<br>
+    ・連召喚でも各回の抽選割合は単発と同一です。
   </p>
   <div class="dialog-actions"><button type="button" id="probCloseBtn" class="gacha-btn">閉じる</button></div>
   </dialog>
 
-<script src="assets/questions.js"></script>
-  <script>
+  <!-- Gacha Multi-Pull Result Dialog -->
+  <dialog id="multiPullDialog" class="app-dialog gacha-dialog multi-pull-dialog" data-best="N" data-pull-count="10" aria-labelledby="multiPullDialogTitle">
+  <div class="dlg-head mp-dlg-head">
+    <h2 id="multiPullDialogTitle" class="dialog-title">連召喚の結果</h2>
+    <span id="multiPullCountBadge" class="g-pill mp-count-pill tabular">10連</span>
+  </div>
+
+  <section class="mp-summary tabular" aria-label="連召喚の集計">
+    <div class="mp-rarity-strip" aria-label="レア度別内訳">
+      <div id="multiSumCellUR" class="mp-r-stat" data-rarity="UR" data-zero="true">
+        <span class="mp-r-key"><svg class="crest-svg" aria-hidden="true"><use href="#c-UR"/></svg>UR</span>
+        <span class="mp-r-val">×<strong id="multiSumUR" class="num">0</strong></span>
+      </div>
+      <div id="multiSumCellSR" class="mp-r-stat" data-rarity="SR" data-zero="true">
+        <span class="mp-r-key"><svg class="crest-svg" aria-hidden="true"><use href="#c-SR"/></svg>SR</span>
+        <span class="mp-r-val">×<strong id="multiSumSR" class="num">0</strong></span>
+      </div>
+      <div id="multiSumCellR" class="mp-r-stat" data-rarity="R" data-zero="true">
+        <span class="mp-r-key"><svg class="crest-svg" aria-hidden="true"><use href="#c-R"/></svg>R</span>
+        <span class="mp-r-val">×<strong id="multiSumR" class="num">0</strong></span>
+      </div>
+      <div id="multiSumCellN" class="mp-r-stat" data-rarity="N" data-zero="false">
+        <span class="mp-r-key"><svg class="crest-svg" aria-hidden="true"><use href="#c-N"/></svg>N</span>
+        <span class="mp-r-val">×<strong id="multiSumN" class="num">10</strong></span>
+      </div>
+    </div>
+    <div class="mp-ledger-strip">
+      <div class="mp-ledger-cell">
+        <span class="mp-ledger-lbl">NEW（新規登録）</span>
+        <span id="multiSumNewWrap" class="mp-ledger-val"><strong id="multiSumNew" class="num">0</strong> <small>名</small></span>
+      </div>
+      <div class="mp-ledger-cell">
+        <span class="mp-ledger-lbl">重複変換</span>
+        <span id="multiSumRefundWrap" class="mp-ledger-val"><strong id="multiSumRefund" class="num">+0</strong> <small>コイン</small></span>
+      </div>
+      <div class="mp-ledger-cell">
+        <span class="mp-ledger-lbl">消費コイン</span>
+        <span class="mp-ledger-val"><strong id="multiSumCost" class="num">1,000</strong> <small>コイン</small></span>
+      </div>
+      <div class="mp-ledger-cell">
+        <span class="mp-ledger-lbl">所持残高</span>
+        <span class="mp-ledger-val"><strong id="multiSumBalance" class="num">0</strong> <small>コイン</small></span>
+      </div>
+    </div>
+  </section>
+
+  <div id="multiPullGridScroll" class="mp-grid-scroll">
+    <ol id="multiPullGrid" class="mp-grid tabular" data-batch="10" aria-label="引いた順の結果一覧"></ol>
+  </div>
+
+  <div class="mp-foot">
+    <p id="multiPullAgainShortage" class="g-multi-short mp-foot-short tabular" hidden></p>
+    <div class="mp-actions-grid">
+      <button type="button" id="multiPullAgainBtn" class="btn-summon tabular" aria-describedby="multiPullAgainShortage">もう一度10連を引く（1,000コイン）</button>
+      <button type="button" id="multiPullSingleBtn" class="gacha-btn tabular">単発で引く</button>
+      <button type="button" id="multiPullCloseBtn" class="gacha-btn">閉じる</button>
+    </div>
+  </div>
+  </dialog>
+
+<script src="assets/questions.js"></script>  <script>
 (() => {
 'use strict';
 
@@ -2158,11 +2332,14 @@ const EXPORT_FORMAT = 'geoDrillWeb.profileExport';
 const SCHEMA_VERSION = 2;
 
 const GACHA_COST = 100;
+const GACHA_COST_10 = GACHA_COST * 10;
+const GACHA_COST_100 = GACHA_COST * 100;
 const DUP_REFUND = 20;
 const GOAL_CHOICES = [10, 20, 30, 50];
 const RING_CIRCUMFERENCE = 2 * Math.PI * 22;
 const CLS_LABELS = ['未分類', 'うろ覚え', 'まだ覚えていない', '覚えた'];
 const RARITY_FULL = { UR: 'ULTRA RARE', SR: 'SUPER RARE', R: 'RARE', N: 'NORMAL' };
+const RARITY_RANK = { N: 0, R: 1, SR: 2, UR: 3 };
 const LOCK_MS = { N: 240, R: 310, SR: 420, UR: 620 };
 const REVIEW_SESSION_LIMIT = 25;
 const TIME_ATTACK_MS = 60000;
@@ -2657,6 +2834,7 @@ let drillKb = false;
 let gachaPlaying = false;
 let gachaLock = false;
 let pendingPull = null;
+let pendingBatch = null;
 let videoProgressConfirmed = false;
 let tTapFallback = null;
 let tWatchdog = null;
@@ -2666,8 +2844,18 @@ const sessionNew = new Set();
 let lastPulled = '';
 
 // DOM REFERENCES & ACCESSIBILITY PRIMITIVES
+const MULTI_PULL_IDS = [
+  'gachaSummon10Btn', 'gachaSummon100Btn', 'gachaShortage10', 'gachaShortage100',
+  'multiPullDialog', 'multiPullDialogTitle', 'multiPullCountBadge',
+  'multiSumUR', 'multiSumSR', 'multiSumR', 'multiSumN',
+  'multiSumCellUR', 'multiSumCellSR', 'multiSumCellR', 'multiSumCellN',
+  'multiSumNewWrap', 'multiSumNew', 'multiSumRefund', 'multiSumCost', 'multiSumBalance',
+  'multiPullGridScroll', 'multiPullGrid',
+  'multiPullAgainShortage', 'multiPullAgainBtn', 'multiPullSingleBtn', 'multiPullCloseBtn'
+];
 const el = {};
 document.querySelectorAll('[id]').forEach((n) => { el[n.id] = n; });
+MULTI_PULL_IDS.forEach((id) => { if (!el[id]) el[id] = document.getElementById(id); });
 const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
 const clsBtns = Array.from(document.querySelectorAll('.cls-btn'));
 const goalOptBtns = Array.from(document.querySelectorAll('.goal-opt-btn'));
@@ -2932,6 +3120,7 @@ on(el.goalVibeToggleBtn, 'click', toggleVibration);
 
 const DEDICATED_SFX_IDS = new Set([
   'judgeSaidBtn', 'judgeMissedBtn', 'gachaSummonBtn', 'gachaAgainBtn',
+  'gachaSummon10Btn', 'gachaSummon100Btn', 'multiPullAgainBtn', 'multiPullSingleBtn',
   'homeMuteBtn', 'drillMuteBtn', 'gachaMuteBtn', 'goalMuteToggleBtn',
   'goalVibeToggleBtn', 'startTimeAttackBtn', 'revealAnswerBtn',
   'missionClaimBtn0', 'missionClaimBtn1', 'missionClaimBtn2'
@@ -3293,7 +3482,7 @@ const dlgReturnMap = new WeakMap();
 const ALL_DIALOGS = [
   el.abortDialog, el.levelUpDialog, el.badgeDialog, el.goalDialog,
   el.profileDialog, el.deleteProfDialog, el.probDialog,
-  el.timeAttackResultDialog, el.historyDialog
+  el.timeAttackResultDialog, el.historyDialog, el.multiPullDialog
 ];
 const anyDialogOpen = () => ALL_DIALOGS.some((d) => d && d.open);
 
@@ -3362,6 +3551,7 @@ for (const dlg of ALL_DIALOGS) {
       if (e.target !== dlg) return;
       if (dlg === el.abortDialog) closeDialog(dlg, () => { resumeTimeAttackIfPaused(); focusSafe(el.drillAbortBtn); });
       else if (dlg === el.timeAttackResultDialog) closeTaResultToHome();
+      else if (dlg === el.multiPullDialog) dismissMultiPullDialog();
       else closeDialog(dlg);
     });
   }
@@ -3370,6 +3560,7 @@ for (const dlg of ALL_DIALOGS) {
     if (dlg === el.levelUpDialog) dismissLevelUpDialog();
     else if (dlg === el.abortDialog) closeDialog(dlg, () => { resumeTimeAttackIfPaused(); focusSafe(el.drillAbortBtn); });
     else if (dlg === el.timeAttackResultDialog) closeTaResultToHome();
+    else if (dlg === el.multiPullDialog) dismissMultiPullDialog();
     else closeDialog(dlg);
   });
 }
@@ -5550,22 +5741,249 @@ function renderRoster() {
   el.rosterList.appendChild(frag);
 }
 
+function syncMultiPullDialogFooter() {
+  if (!el.multiPullDialog) return;
+  const count = pendingBatch ? pendingBatch.count : (Number(el.multiPullDialog.dataset.pullCount) || 10);
+  const cost = GACHA_COST * count;
+  const coins = state.coins;
+  const locked = gachaPlaying || gachaLock;
+  if (el.multiPullAgainBtn) {
+    el.multiPullAgainBtn.textContent = `もう一度${count}連を引く（${cost.toLocaleString('ja-JP')}コイン）`;
+    el.multiPullAgainBtn.disabled = locked || coins < cost;
+  }
+  if (el.multiPullSingleBtn) {
+    el.multiPullSingleBtn.disabled = locked || coins < GACHA_COST;
+  }
+  if (el.multiPullCloseBtn) {
+    el.multiPullCloseBtn.disabled = locked;
+  }
+  if (el.multiPullAgainShortage) {
+    if (coins >= cost) {
+      el.multiPullAgainShortage.hidden = true;
+    } else {
+      el.multiPullAgainShortage.hidden = false;
+      el.multiPullAgainShortage.textContent = `${count}連にはあと ${(cost - coins).toLocaleString('ja-JP')} コイン不足`;
+    }
+  }
+}
+
 function refreshGachaUI() {
   if (!gachaPlaying) setCounterValue(el.gachaCoins, state.coins, false);
+  const busy = gachaPlaying || gachaLock;
   const canSummon = state.coins >= GACHA_COST;
-  el.gachaSummonBtn.disabled = gachaPlaying || gachaLock || !canSummon;
-  el.gachaAgainBtn.disabled = gachaPlaying || gachaLock || !canSummon;
+  const canSummon10 = state.coins >= GACHA_COST_10;
+  const canSummon100 = state.coins >= GACHA_COST_100;
+  el.gachaSummonBtn.disabled = busy || !canSummon;
+  el.gachaAgainBtn.disabled = busy || !canSummon;
+  if (el.gachaSummon10Btn) el.gachaSummon10Btn.disabled = busy || !canSummon10;
+  if (el.gachaSummon100Btn) el.gachaSummon100Btn.disabled = busy || !canSummon100;
   el.gachaActionPanel.classList.toggle('is-playing', gachaPlaying);
   el.gachaPlayingStatus.hidden = !gachaPlaying;
   if (!gachaPlaying && !canSummon) {
     el.gachaShortageBox.hidden = false;
     el.gachaShortageMsg.textContent = `召喚にはあと ${GACHA_COST - state.coins} コイン必要です。`;
   } else { el.gachaShortageBox.hidden = true; }
+  if (el.gachaShortage10) {
+    if (busy || canSummon10) {
+      el.gachaShortage10.hidden = true;
+    } else {
+      el.gachaShortage10.hidden = false;
+      el.gachaShortage10.textContent = `あと ${(GACHA_COST_10 - state.coins).toLocaleString('ja-JP')} コイン不足`;
+    }
+  }
+  if (el.gachaShortage100) {
+    if (busy || canSummon100) {
+      el.gachaShortage100.hidden = true;
+    } else {
+      el.gachaShortage100.hidden = false;
+      el.gachaShortage100.textContent = `あと ${(GACHA_COST_100 - state.coins).toLocaleString('ja-JP')} コイン不足`;
+    }
+  }
+  if (el.multiPullDialog && el.multiPullDialog.open) {
+    syncMultiPullDialogFooter();
+  }
   syncMuteUI();
   renderRoster();
 }
 
+function getPostMultiCloseFocusTarget(closedCount) {
+  const preferred = closedCount === 100 ? el.gachaSummon100Btn : el.gachaSummon10Btn;
+  if (preferred && !preferred.disabled) return preferred;
+  if (el.gachaSummonBtn && !el.gachaSummonBtn.disabled) return el.gachaSummonBtn;
+  return el.gachaBackHomeBtn;
+}
+
+function closeMultiPullDialogImmediate() {
+  const dlg = el.multiPullDialog;
+  pendingBatch = null;
+  if (!dlg) return;
+  dlg.classList.remove('is-closing');
+  dlgReturnMap.delete(dlg);
+  if (dlg.open) dlg.close();
+  syncToastPopoverLayer();
+}
+
+function dismissMultiPullDialog() {
+  if (gachaPlaying || gachaLock) return;
+  if (!el.multiPullDialog || !el.multiPullDialog.open || el.multiPullDialog.classList.contains('is-closing')) return;
+  const closedCount = pendingBatch ? pendingBatch.count : (Number(el.multiPullDialog.dataset.pullCount) || 10);
+  closeDialog(el.multiPullDialog, () => {
+    pendingBatch = null;
+    refreshGachaUI();
+    focusSafe(getPostMultiCloseFocusTarget(closedCount));
+  });
+}
+
+function revealMultiResult(kbFocus) {
+  clearGachaTimers();
+  const batch = pendingBatch;
+  if (!batch) return;
+  const reduce = isReduced();
+  gachaPlaying = false;
+  pendingPull = null;
+  el.gachaTapOverlay.hidden = true;
+  el.gachaSkipBtn.hidden = true;
+  try { el.gachaVideo.pause(); } catch (_) {}
+
+  el.gachaResultOverlay.hidden = true;
+  if (reduce) {
+    el.gachaStage.classList.add('is-rm-poster');
+    el.gachaIdleCover.dataset.posterRarity = batch.bestRarity;
+  } else {
+    el.gachaStage.classList.remove('is-rm-poster');
+    delete el.gachaIdleCover.dataset.posterRarity;
+  }
+  el.gachaStage.dataset.stageState = 'idle';
+
+  const counts = { UR: 0, SR: 0, R: 0, N: 0 };
+  for (const item of batch.results) {
+    if (counts[item.rarity] !== undefined) counts[item.rarity] += 1;
+  }
+
+  if (el.multiPullDialog) {
+    el.multiPullDialog.dataset.best = batch.bestRarity;
+    el.multiPullDialog.dataset.pullCount = String(batch.count);
+  }
+  if (el.multiPullCountBadge) el.multiPullCountBadge.textContent = `${batch.count}連`;
+
+  if (el.multiSumCellUR) el.multiSumCellUR.dataset.zero = counts.UR === 0 ? 'true' : 'false';
+  if (el.multiSumUR) el.multiSumUR.textContent = String(counts.UR);
+  if (el.multiSumCellSR) el.multiSumCellSR.dataset.zero = counts.SR === 0 ? 'true' : 'false';
+  if (el.multiSumSR) el.multiSumSR.textContent = String(counts.SR);
+  if (el.multiSumCellR) el.multiSumCellR.dataset.zero = counts.R === 0 ? 'true' : 'false';
+  if (el.multiSumR) el.multiSumR.textContent = String(counts.R);
+  if (el.multiSumCellN) el.multiSumCellN.dataset.zero = counts.N === 0 ? 'true' : 'false';
+  if (el.multiSumN) el.multiSumN.textContent = String(counts.N);
+
+  if (el.multiSumNewWrap) el.multiSumNewWrap.classList.toggle('has-new', batch.newCount > 0);
+  if (el.multiSumNew) el.multiSumNew.textContent = String(batch.newCount);
+  if (el.multiSumRefund) el.multiSumRefund.textContent = '+' + batch.refundTotal.toLocaleString('ja-JP');
+  if (el.multiSumCost) el.multiSumCost.textContent = batch.cost.toLocaleString('ja-JP');
+  if (el.multiSumBalance) el.multiSumBalance.textContent = state.coins.toLocaleString('ja-JP');
+
+  if (el.multiPullGrid) {
+    const frag = document.createDocumentFragment();
+    batch.results.forEach((item, index) => {
+      const li = makeEl('li', 'mp-cell');
+      li.dataset.rarity = item.rarity;
+      li.dataset.status = item.isNew ? 'new' : 'dup';
+      li.style.setProperty('--i', String(index));
+
+      const top = makeEl('div', 'mp-cell-top');
+      const idxSpan = makeEl('span', 'mp-idx num', String(index + 1));
+      const rarSpan = makeEl('span', 'mp-rar');
+      rarSpan.append(useSvg(`c-${item.rarity}`, 'crest-svg'), document.createTextNode(item.rarity));
+      const tagSpan = item.isNew
+        ? makeEl('span', 'r-new mp-tag', 'NEW')
+        : makeEl('span', 'mp-dup mp-tag', '重複');
+      top.append(idxSpan, rarSpan, tagSpan);
+
+      const nameP = makeEl('p', 'mp-name', item.name);
+      li.append(top, nameP);
+      frag.appendChild(li);
+    });
+    if (!reduce) {
+      el.multiPullGrid.dataset.batch = String(batch.count);
+      el.multiPullGrid.classList.add('is-cascading');
+    } else {
+      el.multiPullGrid.dataset.batch = String(batch.count);
+      el.multiPullGrid.classList.remove('is-cascading');
+    }
+    el.multiPullGrid.replaceChildren(frag);
+  }
+  if (el.multiPullGridScroll) el.multiPullGridScroll.scrollTop = 0;
+
+  const waitMs = reduce ? 0 : (LOCK_MS[batch.bestRarity] || 240);
+  gachaLock = waitMs > 0;
+  syncMultiPullDialogFooter();
+
+  const triggerBtn = batch.count === 100 ? el.gachaSummon100Btn : el.gachaSummon10Btn;
+  const initialFocus = !gachaLock
+    ? (state.coins >= batch.cost
+      ? el.multiPullAgainBtn
+      : (state.coins >= GACHA_COST ? el.multiPullSingleBtn : (el.multiPullDialogTitle || el.multiPullDialog)))
+    : (el.multiPullDialogTitle || el.multiPullDialog);
+  if (el.multiPullDialog) {
+    el.multiPullDialog.classList.remove('is-closing');
+    openDialog(el.multiPullDialog, triggerBtn, initialFocus);
+    if (el.multiPullGridScroll) el.multiPullGridScroll.scrollTop = 0;
+  }
+
+  setCounterValue(el.gachaCoins, state.coins, false);
+  setCounterValue(el.homeCoins, state.coins, false);
+
+  if (batch.newCount > 0) {
+    playSfx('gachaNew', batch.bestRarity);
+  } else {
+    playSfx('gachaReveal', batch.bestRarity);
+  }
+  if (batch.bestRarity === 'UR' || batch.bestRarity === 'SR') {
+    spawnSparkles(el.gachaStage, batch.bestRarity === 'UR' ? 34 : 18, 'gacha', 5.6);
+  }
+
+  if (batch.milestoneCounts.length > 0) {
+    const maxReached = batch.milestoneCounts[batch.milestoneCounts.length - 1];
+    const badgeLabel = `${batch.milestoneCounts.join('・')}名到達`;
+    triggerVibrate([14, 40, 22]);
+    pushToast({
+      key: `collection-milestone-${batch.milestoneCounts.join('-')}`,
+      tone: 'gold',
+      icon: 'i-coin',
+      title: `図鑑収集ボーナス +${batch.milestoneRewardTotal} コイン`,
+      badge: badgeLabel,
+      desc: maxReached >= ALL_CHARS.length ? '全キャラクターの収集をコンプリートしました' : `なかまを ${maxReached} 名集めた記念報酬です`,
+      duration: 3600
+    });
+  }
+
+  evaluateBadges(false);
+  flushDeferredToasts();
+  refreshGachaUI();
+
+  if (waitMs > 0) {
+    tLockTimer = setTimeout(() => {
+      tLockTimer = null;
+      gachaLock = false;
+      refreshGachaUI();
+      if (kbFocus && el.multiPullDialog && el.multiPullDialog.open) {
+        const active = document.activeElement;
+        if (!active || active === el.multiPullDialog || active === el.multiPullDialogTitle || active === document.body) {
+          focusSafe(
+            state.coins >= batch.cost
+              ? el.multiPullAgainBtn
+              : (state.coins >= GACHA_COST ? el.multiPullSingleBtn : el.multiPullCloseBtn)
+          );
+        }
+      }
+    }, waitMs);
+  }
+}
+
 function revealGachaResult(kbFocus) {
+  if (pendingBatch) {
+    revealMultiResult(kbFocus);
+    return;
+  }
   clearGachaTimers();
   const res = pendingPull;
   if (!res) return;
@@ -5641,11 +6059,18 @@ function cleanupGacha(resetToIdle) {
   gachaPlaying = false;
   gachaLock = false;
   pendingPull = null;
+  pendingBatch = null;
   videoProgressConfirmed = false;
   try { el.gachaVideo.pause(); } catch (_) {}
   el.gachaTapOverlay.hidden = true;
   el.gachaSkipBtn.hidden = true;
   if (resetToIdle) {
+    if (el.multiPullDialog && el.multiPullDialog.open) {
+      el.multiPullDialog.classList.remove('is-closing');
+      dlgReturnMap.delete(el.multiPullDialog);
+      el.multiPullDialog.close();
+      syncToastPopoverLayer();
+    }
     el.gachaResultOverlay.hidden = true;
     el.gachaStage.classList.remove('is-rm-poster');
     delete el.gachaIdleCover.dataset.posterRarity;
@@ -5655,6 +6080,7 @@ function cleanupGacha(resetToIdle) {
 
 function triggerSummon(e) {
   if (gachaPlaying || gachaLock || state.coins < GACHA_COST) return;
+  pendingBatch = null;
   const kb = isKb(e);
   const reduce = isReduced();
   // STRICT VIDEO CONTRACT: Inside genuine click handler, muted play() -> draw -> swap src on same element -> play()
@@ -5741,6 +6167,165 @@ function triggerSummon(e) {
   if (kb) focusSafe(el.gachaSkipBtn);
 }
 
+function triggerMultiSummon(count, e) {
+  if (count !== 10 && count !== 100) return;
+  const cost = GACHA_COST * count;
+  if (gachaPlaying || gachaLock || state.coins < cost) return;
+  const kb = isKb(e);
+  const reduce = isReduced();
+  // STRICT VIDEO CONTRACT: Inside genuine click handler, muted play() -> draw -> swap src on same element -> play()
+  if (!reduce && el.gachaVideo) {
+    el.gachaVideo.muted = true;
+    el.gachaVideo.playsInline = true;
+    try {
+      const pWarm = el.gachaVideo.play();
+      if (pWarm && typeof pWarm.catch === 'function') pWarm.catch(() => {});
+    } catch (_) {}
+  }
+
+  let coinsAfterCost = 0;
+  let finalCoins = 0;
+  let nextPulls = 0;
+  let nextOwned = null;
+  let nextMilestones = null;
+  let results = null;
+  let newNames = null;
+  let refundTotal = 0;
+  let milestoneCounts = null;
+  let milestoneRewardTotal = 0;
+  let bestRarity = 'N';
+  let featured = null;
+
+  try {
+    coinsAfterCost = state.coins - cost;
+    const workingOwnedSet = new Set(state.owned);
+    results = [];
+    newNames = [];
+    refundTotal = 0;
+    let bestRank = -1;
+    let featuredItem = null;
+
+    for (let i = 0; i < count; i += 1) {
+      const picked = rollCharacter();
+      const isNew = !workingOwnedSet.has(picked.name);
+      if (isNew) {
+        workingOwnedSet.add(picked.name);
+        newNames.push(picked.name);
+      } else {
+        refundTotal += DUP_REFUND;
+      }
+      const entry = { name: picked.name, rarity: picked.rarity, video: picked.video, isNew };
+      results.push(entry);
+      const rank = RARITY_RANK[picked.rarity] ?? 0;
+      if (rank > bestRank) {
+        bestRank = rank;
+        featuredItem = entry;
+      }
+    }
+
+    const existingMilestones = new Set(state.collectionMilestones);
+    milestoneCounts = [];
+    milestoneRewardTotal = 0;
+    for (const m of COLLECTION_MILESTONES) {
+      if (workingOwnedSet.size >= m.count && !existingMilestones.has(m.count)) {
+        existingMilestones.add(m.count);
+        milestoneCounts.push(m.count);
+        milestoneRewardTotal += m.reward;
+      }
+    }
+
+    finalCoins = Math.min(999999999, coinsAfterCost + refundTotal + milestoneRewardTotal);
+    nextPulls = (state.stats.gachaPulls || 0) + count;
+    nextOwned = state.owned.concat(newNames);
+    nextMilestones = state.collectionMilestones.concat(milestoneCounts);
+    bestRarity = featuredItem.rarity;
+    featured = {
+      name: featuredItem.name,
+      rarity: featuredItem.rarity,
+      video: featuredItem.video,
+      isNew: featuredItem.isNew
+    };
+  } catch (_) {
+    try { if (el.gachaVideo) el.gachaVideo.pause(); } catch (__) {}
+    return;
+  }
+
+  state.coins = finalCoins;
+  state.stats.gachaPulls = nextPulls;
+  state.owned = nextOwned;
+  state.collectionMilestones = nextMilestones;
+  for (const nm of newNames) sessionNew.add(nm);
+  lastPulled = featured.name;
+  saveState();
+
+  pendingBatch = {
+    count,
+    results,
+    bestRarity,
+    featured: { name: featured.name, rarity: featured.rarity, video: featured.video },
+    refundTotal,
+    newCount: newNames.length,
+    milestoneCounts,
+    milestoneRewardTotal,
+    cost,
+    kb
+  };
+  pendingPull = { ...pendingBatch.featured, isDup: !featured.isNew, kb };
+
+  playSfx('summon');
+  // Display post-cost balance prior to reveal so duplicate refund / milestone bonus isn't spoiled early
+  setCounterValue(el.gachaCoins, coinsAfterCost, false);
+  setCounterValue(el.homeCoins, state.coins, false);
+
+  // Reduced motion: never play video; present result cleanly
+  if (reduce) {
+    gachaPlaying = true;
+    revealGachaResult(kb);
+    return;
+  }
+  clearGachaTimers();
+  gachaPlaying = true;
+  videoProgressConfirmed = false;
+  ritasyFallbackStep = 0;
+  el.gachaStage.classList.remove('is-rm-poster');
+  delete el.gachaIdleCover.dataset.posterRarity;
+  el.gachaResultOverlay.hidden = true;
+  el.gachaTapOverlay.hidden = true;
+  el.gachaSkipBtn.hidden = false;
+  el.gachaStage.dataset.stageState = 'playing';
+  refreshGachaUI();
+  if (el.gachaVideo) {
+    if (el.gachaVideo.getAttribute('src') !== featured.video) {
+      el.gachaVideo.setAttribute('src', featured.video);
+      el.gachaVideo.load();
+    } else {
+      try { el.gachaVideo.currentTime = 0; } catch (_) {}
+    }
+    el.gachaVideo.muted = true;
+    try {
+      const pPlay = el.gachaVideo.play();
+      if (pPlay && typeof pPlay.catch === 'function') {
+        pPlay.catch(() => {});
+      }
+    } catch (_) {}
+  }
+  // 1.2s "タップで再生" fallback insurance
+  tTapFallback = setTimeout(() => {
+    tTapFallback = null;
+    if (!gachaPlaying || videoProgressConfirmed) return;
+    if (!el.gachaVideo || el.gachaVideo.paused || el.gachaVideo.currentTime < 0.02) {
+      el.gachaTapOverlay.hidden = false;
+      if (kb) focusSafe(el.gachaTapRetryBtn);
+    }
+  }, 1200);
+  // 10s watchdog safety timer
+  tWatchdog = setTimeout(() => {
+    tWatchdog = null;
+    if (gachaPlaying) revealGachaResult(pendingPull?.kb);
+  }, 10000);
+  if (kb) focusSafe(el.gachaSkipBtn);
+}
+
 function markVideoProgress() {
   if (!gachaPlaying || videoProgressConfirmed) return;
   if (el.gachaVideo && !el.gachaVideo.paused) {
@@ -5785,6 +6370,36 @@ on(el.gachaTapRetryBtn, 'click', (e) => {
 
 on(el.gachaSummonBtn, 'click', triggerSummon);
 on(el.gachaAgainBtn, 'click', triggerSummon);
+on(el.gachaSummon10Btn, 'click', (e) => triggerMultiSummon(10, e));
+on(el.gachaSummon100Btn, 'click', (e) => triggerMultiSummon(100, e));
+on(el.multiPullAgainBtn, 'click', (e) => {
+  if (gachaPlaying || gachaLock) return;
+  if (el.multiPullDialog && el.multiPullDialog.classList.contains('is-closing')) return;
+  const count = pendingBatch ? pendingBatch.count : (Number(el.multiPullDialog?.dataset.pullCount) || 10);
+  if (state.coins < GACHA_COST * count) return;
+  closeMultiPullDialogImmediate();
+  triggerMultiSummon(count, e);
+});
+on(el.multiPullSingleBtn, 'click', (e) => {
+  if (gachaPlaying || gachaLock || state.coins < GACHA_COST) return;
+  if (el.multiPullDialog && el.multiPullDialog.classList.contains('is-closing')) return;
+  closeMultiPullDialogImmediate();
+  triggerSummon(e);
+});
+on(el.multiPullCloseBtn, 'click', dismissMultiPullDialog);
+on(el.multiPullDialog, 'close', () => {
+  if (!el.multiPullDialog || el.multiPullDialog.open || gachaPlaying) return;
+  el.multiPullDialog.classList.remove('is-closing');
+  const hadReturn = dlgReturnMap.has(el.multiPullDialog);
+  dlgReturnMap.delete(el.multiPullDialog);
+  syncToastPopoverLayer();
+  if (pendingBatch !== null) {
+    const closedCount = pendingBatch.count;
+    pendingBatch = null;
+    refreshGachaUI();
+    if (hadReturn) focusSafe(getPostMultiCloseFocusTarget(closedCount));
+  }
+});
 on(el.gachaSkipBtn, 'click', (e) => { if (gachaPlaying) revealGachaResult(isKb(e)); });
 on(el.gachaCloseResBtn, 'click', (e) => {
   cleanupGacha(true);
