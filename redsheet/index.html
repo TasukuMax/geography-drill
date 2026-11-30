@@ -47,6 +47,10 @@ body.show-all .sheet img.word{opacity:1}
 .hit:active{transform:scale(.97)}
 footer{max-width:900px;margin:0 auto;padding:0 14px 40px;font-size:12.5px;color:var(--mut);line-height:1.7}
 @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+
+#barToggle{position:fixed;right:14px;bottom:14px;z-index:50;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;transition:transform .08s;opacity:.94}
+#barToggle:active{transform:translateY(2px) scale(.97)}
+body.bar-hidden header{display:none}
 </style></head><body>
 <header>
 <h1><span class="accent">赤シート</span>暗記ビューア｜地理スライド 全38ページ・単語ごと版</h1>
@@ -62,6 +66,7 @@ footer{max-width:900px;margin:0 auto;padding:0 14px 40px;font-size:12.5px;color:
 <div class="progressbar"><i id="progressBar"></i></div>
 <div class="hint" style="margin-top:6px">赤い語句は1つずつタップで出したり隠したりできます。隠れている語句の場所は、薄い赤の点線枠で示してあります。最初は全部隠れた状態です。</div>
 </header>
+<button id="barToggle" type="button">バーを隠す</button>
 <nav><a class="chip" href="#sec1">① 10/14 スライド</a><a class="chip" href="#sec2">② 10/14 移民プリント</a><a class="chip" href="#sec3">③ 11/11 日本の移民政策</a><a class="chip" href="#sec4">④ 11/18 災害と防災</a><a class="chip" href="#sec5">⑤ 11/25 災害（続き）</a></nav>
 <main>
 <section class="page" id="p1">
@@ -531,4 +536,11 @@ const pText=document.getElementById('progressText'), pBar=document.getElementByI
 function applyMemo(){ memos.forEach((m,i)=>m.setAttribute('aria-pressed',done.has(i+1)?'true':'false')); pText.textContent='覚えた '+done.size+' / 38'; pBar.style.width=(done.size/38*100)+'%'; }
 memos.forEach((m,i)=>m.addEventListener('click',()=>{ const n=i+1; done.has(n)?done.delete(n):done.add(n); try{localStorage.setItem('redsheet-done',JSON.stringify([...done]))}catch(e){} applyMemo(); }));
 applyMemo();
-</script></body></html>
+</script>
+<script>
+(function(){var b=document.getElementById('barToggle');if(!b)return;var hidden=false;try{hidden=localStorage.getItem('redsheet-bar')==='hidden'}catch(e){}
+function apply(){document.body.classList.toggle('bar-hidden',hidden);b.textContent=hidden?'バーを出す':'バーを隠す';}
+b.addEventListener('click',function(){hidden=!hidden;try{localStorage.setItem('redsheet-bar',hidden?'hidden':'shown')}catch(e){}apply();});
+apply();})();
+</script>
+</body></html>
