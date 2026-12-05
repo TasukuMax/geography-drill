@@ -871,7 +871,7 @@ body.is-time-attack :where(#drillStreakBar, #drillPileBadge, #postRevealPanel .c
 .miss-badge { display: inline-flex; align-items: center; padding: 2px var(--s2); border-radius: var(--r-tag); background: var(--paper-sunk); color: var(--ink-2); font: 600 12px/1.4 var(--f-body); }
 .counter-text { font: 600 15px/1 var(--f-num); font-variant-numeric: tabular-nums lining-nums; color: var(--ink-2); }
 
-.c-body { flex: 0 1 auto; min-height: 3rem; padding: var(--s4) 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.c-body { flex: 1 1 auto; min-height: 0; padding: var(--s4) 0 var(--s4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 .q-body { padding-bottom: var(--s4); cursor: pointer; }
 .study-card.is-revealed .q-body { cursor: default; }
 .q-text { font: 600 20px/1.7 var(--f-head); letter-spacing: .02em; color: var(--ink); text-wrap: pretty; }
@@ -2167,7 +2167,6 @@ dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-col
 
           <div id="cardScrollBody" class="c-body">
             <div id="questionTapArea" class="q-body"><p id="drillQuestionText" class="q-text"></p></div>
-          </div>
 
           <div id="revealZone" class="a-slot">
             <button type="button" id="revealAnswerBtn" class="rev-btn">
@@ -2179,6 +2178,7 @@ dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-col
               <span class="a-cap">解答</span>
               <p id="drillAnswerText" class="a-text"></p>
             </div>
+          </div>
           </div>
         </article>
 
@@ -7795,6 +7795,14 @@ function revealAnswer(fromKb) {
   el.revealAnswerBtn.hidden = true;
   el.answerRevealedBox.hidden = false;
   el.postRevealPanel.hidden = false;
+  requestAnimationFrame(() => {
+    const b = el.cardScrollBody;
+    const a = el.answerRevealedBox;
+    if (b && a && !a.hidden) {
+      const delta = a.getBoundingClientRect().top - b.getBoundingClientRect().top;
+      if (delta > 4) b.scrollTo({ top: b.scrollTop + delta - 12, behavior: 'smooth' });
+    }
+  });
   const q = QUESTIONS[session.queue[session.pos]];
   if (q) announce(`解答：${q.a}`);
   if (fromKb || drillKb) focusSafe(el.judgeSaidBtn);
