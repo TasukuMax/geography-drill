@@ -1712,7 +1712,7 @@ dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-col
           </div>
           <div class="prof-title-line">
             <span id="homeTitleBadge" class="prof-title-badge" data-equipped="false" data-title-tier="level">地図帳の見習い</span>
-            <span id="homePackTag" class="pack-ledger-tag tabular">佑パック 274問</span>
+            <span id="homePackTag" class="pack-ledger-tag tabular">佑パック 428問</span>
           </div>
         </div>
       </div>
@@ -1911,6 +1911,7 @@ dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-col
           <button type="button" class="source-seg-btn" role="radio" data-source="all" aria-checked="true" tabindex="0"><span class="source-seg-lbl">すべて</span> <span id="countSourceAll" class="source-seg-cnt num">543</span></button>
           <button type="button" class="source-seg-btn" role="radio" data-source="slide" aria-checked="false" tabindex="-1"><span class="source-seg-lbl">スライド</span> <span id="countSourceSlide" class="source-seg-cnt num">334</span></button>
           <button type="button" class="source-seg-btn" role="radio" data-source="textbook" aria-checked="false" tabindex="-1"><span class="source-seg-lbl">教科書</span> <span id="countSourceTextbook" class="source-seg-cnt num">209</span></button>
+          <button type="button" class="source-seg-btn" role="radio" data-source="takai" aria-checked="false" tabindex="-1" hidden><span class="source-seg-lbl">高井概論学年末</span> <span id="countSourceTakai" class="source-seg-cnt num">154</span></button>
         </div>
       </div>
 
@@ -2748,7 +2749,7 @@ dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-col
       <li class="prof-row is-current" data-prof-preset="tasuku">
         <div class="prof-row-top">
           <span class="prof-row-name">佑 <span class="prof-cur-tag">選択中</span></span>
-          <span class="prof-pack-badge is-fixed tabular">佑パック 274問 ・ 固定</span>
+          <span class="prof-pack-badge is-fixed tabular">佑パック 428問 ・ 固定</span>
         </div>
         <span class="prof-row-stat tabular">Lv.1 ・ 覚えた 0 / 274 問 ・ 所持 0 / 11 名</span>
       </li>
@@ -2782,7 +2783,7 @@ dialog.multi-pull-dialog[data-best="UR"] .mp-cell[data-rarity="UR"] { border-col
     <div id="newProfPackField" class="new-prof-pack tabular">
       <span id="newProfPackLabel" class="rename-lbl">問題パックの選択</span>
       <div id="newProfPackGroup" class="pack-seg" role="radiogroup" aria-labelledby="newProfPackLabel">
-        <button type="button" class="pack-seg-btn" role="radio" data-new-prof-pack="tasuku" aria-checked="true" tabindex="0"><span class="pack-seg-name">佑パック</span> <span class="pack-seg-cnt num">274問</span></button>
+        <button type="button" class="pack-seg-btn" role="radio" data-new-prof-pack="tasuku" aria-checked="true" tabindex="0"><span class="pack-seg-name">佑パック</span> <span class="pack-seg-cnt num">428問</span></button>
         <button type="button" class="pack-seg-btn" role="radio" data-new-prof-pack="hibiking" aria-checked="false" tabindex="-1"><span class="pack-seg-name">ひびきんぐパック</span> <span class="pack-seg-cnt num">543問</span></button>
       </div>
       <p id="newProfPackHint" class="prof-pack-note">カスタムプロフィールは作成後もパックを変更できます（進捗はパックごとに保持）。</p>
@@ -3051,7 +3052,7 @@ const DAILY_MISSION_POOLS = [
 const LEGACY_MIGRATION_MAP = [0,1,-1,-1,-1,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,-1,16,17,18,-1,-1,19,-1,20,21,22,23,24,25,26,27,28,29,-1,30,31,32,33,34,35,36,-1,37,38,-1,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,-1,66,67,68,69,70,71,72,73,74,75,-1,76,77,78,79,80,81,82,83,84,85,-1,86,-1,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,-1,112,113,114,115,116,117,118,-1,119,120,121,122,123,124,125,126,127,128,129,-1,130,131,132,133,134,135,136,137,138,139,140,141,142,-1,143,144,145,146,147,-1,-1,-1,148,-1,-1,-1,-1,-1,149,150,151,152,-1,153,-1,154,-1,-1,-1,-1,-1,155,-1,-1,156,157,158,159,160,161,162,163,164,165,166,-1,167,-1,168,169,170,-1,-1,171,172,173,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,174,-1,175,176];
 
 const VALID_PACK_IDS = new Set(['yu', 'hibikingu']);
-const VALID_SOURCE_FILTERS = new Set(['all', 'slide', 'textbook']);
+const VALID_SOURCE_FILTERS = new Set(['all', 'slide', 'textbook', 'takai']);
 const VALID_DRILL_MODES = new Set(['all', 'unit', 'missed', 'cls1', 'cls2', 'cls0', 'review']);
 
 const norm = (s) => {
@@ -3065,7 +3066,7 @@ const RAW_ALL_QUESTIONS = (Array.isArray(window.QUESTIONS) ? window.QUESTIONS : 
   const a = typeof item?.a === 'string' ? item.a : '';
   const unit = typeof item?.unit === 'string' && item.unit.trim() ? item.unit.trim() : '未設定単元';
   const pack = item?.pack === 'hibikingu' ? 'hibikingu' : 'yu';
-  const source = item?.source === 'slide' || item?.source === 'textbook' ? item.source : null;
+  const source = item?.source === 'slide' || item?.source === 'textbook' || item?.source === 'takai' ? item.source : null;
   return { q, a, unit, pack, source, search: norm(`${q}\n${a}\n${unit}`) };
 });
 
@@ -3093,6 +3094,10 @@ function buildStaticPackBundle(packId) {
 const PACK_BUNDLES = {
   yu: buildStaticPackBundle('yu'),
   hibikingu: buildStaticPackBundle('hibikingu')
+};
+const YU_SOURCE_COUNTS = {
+  all: PACK_BUNDLES.yu.questions.length || 428,
+  takai: PACK_BUNDLES.yu.questions.filter((q) => q.source === 'takai').length || 154
 };
 const HIBI_SOURCE_COUNTS = {
   all: PACK_BUNDLES.hibikingu.questions.length || 543,
@@ -5016,9 +5021,16 @@ let catShowAll = false;
 const catRevSet = new Set();
 let catRaf = 0;
 
+function effectiveSourceFilter() {
+  const f = state.sourceFilter;
+  if (state.packId === 'hibikingu') return (f === 'slide' || f === 'textbook') ? f : 'all';
+  return f === 'takai' ? 'takai' : 'all';
+}
+
 function activeQuestions() {
-  if (state.packId === 'hibikingu' && (state.sourceFilter === 'slide' || state.sourceFilter === 'textbook')) {
-    return QUESTIONS.filter((q) => q.source === state.sourceFilter);
+  const eff = effectiveSourceFilter();
+  if (eff !== 'all') {
+    return QUESTIONS.filter((q) => q.source === eff);
   }
   return QUESTIONS;
 }
@@ -5071,17 +5083,22 @@ function buildPackContext() {
 }
 
 function syncSourceSwitcherUI() {
-  if (el.countSourceAll) el.countSourceAll.textContent = String(HIBI_SOURCE_COUNTS.all);
+  const isHibi = state.packId === 'hibikingu';
+  if (el.countSourceAll) el.countSourceAll.textContent = String(isHibi ? HIBI_SOURCE_COUNTS.all : YU_SOURCE_COUNTS.all);
   if (el.countSourceSlide) el.countSourceSlide.textContent = String(HIBI_SOURCE_COUNTS.slide);
   if (el.countSourceTextbook) el.countSourceTextbook.textContent = String(HIBI_SOURCE_COUNTS.textbook);
-  const isHibi = state.packId === 'hibikingu';
-  if (el.sourceSwitcherWrap) el.sourceSwitcherWrap.hidden = !isHibi;
-  const eff = isHibi && VALID_SOURCE_FILTERS.has(state.sourceFilter) ? state.sourceFilter : 'all';
-  sourceSegBtns.forEach((btn) => setRadio(btn, btn.dataset.source === eff));
+  if (el.countSourceTakai) el.countSourceTakai.textContent = String(YU_SOURCE_COUNTS.takai);
+  if (el.sourceSwitcherWrap) el.sourceSwitcherWrap.hidden = false;
+  const eff = effectiveSourceFilter();
+  sourceSegBtns.forEach((btn) => {
+    const ds = btn.dataset.source;
+    btn.hidden = isHibi ? (ds === 'takai') : (ds === 'slide' || ds === 'textbook');
+    setRadio(btn, ds === eff);
+  });
 }
 
 function setSourceFilter(nextSource) {
-  if (!VALID_SOURCE_FILTERS.has(nextSource) || state.packId !== 'hibikingu') return;
+  if (!VALID_SOURCE_FILTERS.has(nextSource)) return;
   if (state.sourceFilter === nextSource) return;
   state.sourceFilter = nextSource;
   saveState();
@@ -5091,7 +5108,7 @@ function setSourceFilter(nextSource) {
   refreshHome(false);
   if (el.panelCatalog && !el.panelCatalog.hidden) renderCatalog();
   if (curView === 'mastery') renderMasteryView();
-  const labelMap = { all: 'すべて', slide: 'スライド', textbook: '教科書' };
+  const labelMap = { all: 'すべて', slide: 'スライド', textbook: '教科書', takai: '高井概論学年末' };
   announce(`出典の絞り込みを「${labelMap[nextSource] || 'すべて'}」に切り替えました。`);
 }
 
@@ -6712,7 +6729,7 @@ function syncNewProfPackUI() {
       btnHibiking.setAttribute('aria-disabled', 'true');
       setRadio(btnHibiking, false);
     }
-    if (el.newProfPackHint) el.newProfPackHint.textContent = 'プリセット「佑」は佑パック（274問）固定です。';
+    if (el.newProfPackHint) el.newProfPackHint.textContent = 'プリセット「佑」は佑パック（428問）固定です。';
   } else if (trimmed === 'ひびきんぐ') {
     newProfLockedPreset = 'hibikingu';
     if (btnHibiking) {
@@ -7255,9 +7272,10 @@ const comboMult = (c) => (c >= 10 ? 5 : c >= 7 ? 3 : c >= 4 ? 2 : 1);
 
 function withSourceSuffix(baseLabel) {
   const s = String(baseLabel || 'ドリル演習');
-  if (state.packId !== 'hibikingu' || state.sourceFilter === 'all') return s;
-  const suffix = state.sourceFilter === 'slide' ? '（スライド）' : (state.sourceFilter === 'textbook' ? '（教科書）' : '');
-  if (!suffix || s.endsWith('（スライド）') || s.endsWith('（教科書）')) return s;
+  const effF = effectiveSourceFilter();
+  if (effF === 'all') return s;
+  const suffix = effF === 'slide' ? '（スライド）' : (effF === 'textbook' ? '（教科書）' : (effF === 'takai' ? '（高井概論学年末）' : ''));
+  if (!suffix || s.endsWith('（スライド）') || s.endsWith('（教科書）') || s.endsWith('（高井概論学年末）')) return s;
   return `${s}${suffix}`;
 }
 
@@ -7443,8 +7461,8 @@ function resumeSavedDrill(kb) {
     return;
   }
 
-  // Restore saved sourceFilter if different on hibikingu pack
-  if (state.packId === 'hibikingu' && VALID_SOURCE_FILTERS.has(rec.sourceFilter) && rec.sourceFilter !== state.sourceFilter) {
+  // Restore saved sourceFilter if different
+  if (VALID_SOURCE_FILTERS.has(rec.sourceFilter) && rec.sourceFilter !== state.sourceFilter) {
     state.sourceFilter = rec.sourceFilter;
     saveState();
     buildPackContext();
@@ -7509,7 +7527,7 @@ on(el.resumeDrillBtn, 'click', (e) => resumeSavedDrill(isKb(e)));
 function buildCurrentResumeRecord(nextPos) {
   if (!session || session.mode === 'timeAttack') return null;
   if ((session.answeredCount || 0) < 1 || nextPos >= session.queue.length) return null;
-  const effSource = state.packId === 'hibikingu' ? state.sourceFilter : 'all';
+  const effSource = effectiveSourceFilter();
   return {
     v: 1,
     packId: state.packId,
